@@ -1,0 +1,5 @@
+# boto3 is provided by the AWS Lambda Python runtime; it is listed for local development only.
+boto3>=1.34
+# NOTE: for Lambda packaging use a psycopg2 build compatible with the Lambda runtime/architecture
+# (e.g. psycopg2-binary installed with --platform manylinux2014_x86_64 --only-binary=:all:).
+psycopg2-binary>=2.9
