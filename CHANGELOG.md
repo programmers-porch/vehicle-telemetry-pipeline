@@ -1,6 +1,13 @@
 # Changelog
 
-## 2026-11-07
+## 2026-11-07 (session 2)
+- Phase 2: added configurable thresholds, validator, transformer, alert generation (86 tests total without DB).
+- Phase 2: added Lambda handler (event parsing, error classification, summary metrics) with fake S3/DB tests.
+- Phase 3: added PostgreSQL schema and idempotent persistence layer; verified against a real local PostgreSQL 16 (96 tests pass).
+- Fixed: S3 record without `eventName` was silently ignored; redelivered S3 events duplicated INVALID_GPS alerts.
+- Added ETL README and requirements.
+
+## 2026-11-07 (session 1)
 - Initialised repository, `.gitignore`, `.env.example`.
 - Phase 1: added telemetry generator (5 vehicles, anomaly injection, S3 key layout) and S3 uploader.
 - Added 13 pytest tests for the generator and uploader (mocked boto3); all passing.
