@@ -1,10 +1,10 @@
 # Project State
 
 ## Last Updated
-2026-11-07 20:30 IST
+2026-11-08 08:10 IST
 
 ## Current Phase
-Phase 4 — FastAPI locally (not started). Phases 1–3 complete locally.
+Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
 
 ## Overall Status
 IN PROGRESS
@@ -15,28 +15,29 @@ IN PROGRESS
 - [x] Phase 1: `generator/s3_uploader.py` — IMPLEMENTED, TESTED with mocked boto3 only. NOT VERIFIED against real S3.
 - [x] Phase 2: ETL core (`etl/config.py`, `validator.py`, `transformer.py`, `alerts.py`) — IMPLEMENTED, TESTED
 - [x] Phase 2: `etl/lambda_function.py` — IMPLEMENTED, TESTED locally with fake S3 + real local PostgreSQL. NOT DEPLOYED, NOT triggered by real S3.
+- [x] Phase 4: `api/` (database.py, schemas.py, models.py, app.py) - IMPLEMENTED, TESTED, VERIFIED on a real local uvicorn server against local PostgreSQL (all 6 endpoints, 404/422/503 paths). NOT deployed to EC2.
 - [x] Phase 3: `etl/schema.sql` + `etl/db.py` — IMPLEMENTED, TESTED, VERIFIED against a real local PostgreSQL 16 (schema idempotent; duplicate readings skipped; transaction rollback; redelivery-safe alerts)
 
 ## In Progress
-- [ ] Phase 4: FastAPI (`api/`)
+- [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-Phase 4 — create `api/database.py` (env-based connection, per-request handling), `api/schemas.py` (Pydantic),
-`api/models.py` (row mapping/query helpers), `api/app.py` with: `GET /health`, `/api/vehicles`, `/api/vehicles/{id}`,
-`/api/vehicles/{id}/telemetry`, `/api/alerts`, `/api/vehicles/{id}/alerts` (pagination via limit/offset, filters
-severity/alert_type/from/to, 404 for unknown vehicle). Write `tests/test_api.py` (health, vehicle endpoint, 404, pagination,
-validation errors) using FastAPI TestClient + the local test DB (skip DB-dependent tests if TEST_DB_HOST unset; /health
-and 404 validation tests should work with an injected fake/dependency override). Then `api/requirements.txt`, `api/README.md`.
+1. ASK THE USER for AWS go-ahead: account access method (never secrets in chat), region, and approval for billable resources (see Blockers).
+2. Meanwhile (local, no AWS): write README.md (all sections in the spec), docs/design.md, docs/architecture.md,
+   docs/troubleshooting.md (use "Known Problems / Notes" below), and a DRAFT docs/deployment.md clearly marked UNVERIFIED.
+3. Add Lambda packaging script (psycopg2 for Lambda runtime/arch) - drafted locally, not run against AWS.
+4. Decide API authentication (none yet) before any public exposure.
 
 ## Repository
-Branch: `main` (local only; no GitHub remote configured). 12 commits at time of writing.
+Branch: `main` (local only; no GitHub remote configured). 21 commits at time of writing.
 
 ## Files Created
 - Root: .gitignore, .env.example, pytest.ini, PROJECT_STATE.md, CHANGELOG.md
 - generator/: generator.py, s3_uploader.py, requirements.txt, README.md
 - etl/: config.py, validator.py, transformer.py, alerts.py, db.py, lambda_function.py, schema.sql, requirements.txt, README.md
-- tests/: test_generator.py, test_transformer.py, test_lambda.py, test_db_integration.py
-- Empty dirs: api/, infra/, docs/
+- api/: app.py, database.py, models.py, schemas.py, requirements.txt, README.md
+- tests/: test_generator.py, test_transformer.py, test_lambda.py, test_db_integration.py, test_api.py
+- Empty dirs: infra/, docs/
 
 ## Files Modified
 - none outstanding (all committed)
@@ -44,13 +45,12 @@ Branch: `main` (local only; no GitHub remote configured). 12 commits at time of 
 ## Tests
 Command (no DB; integration tests skip):
 `python3 -m pytest -q`
-Result: 86 passed, 10 skipped.
+Result: 107 passed, 20 skipped.
 
 Command (real local PostgreSQL):
 `TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=54329 TEST_DB_NAME=telemetry_test TEST_DB_USER=postgres python3 -m pytest -q`
-Result: 96 passed.
-Required test cases from the spec covered so far: valid telemetry, invalid speed, invalid GPS, RPM outlier, fuel & battery
-normalization, alert generation, Lambda event parsing. STILL TO DO: API health, API vehicle endpoint, API 404.
+Result: 127 passed.
+All required test cases from the spec are covered (valid telemetry, invalid speed, invalid GPS, RPM outlier, fuel/battery normalization, alert generation, Lambda event parsing, API health, API vehicle endpoint, API 404).
 
 ## AWS Resources
 - S3: none
@@ -84,6 +84,10 @@ psql -h 127.0.0.1 -p 54329 -U postgres -d telemetry_test -f etl/schema.sql
 If the environment was reset, re-create with `initdb` as above. Integration tests TRUNCATE tables — only use on this test DB.
 
 ## Known Problems / Notes
+- API has NO authentication/rate limiting. Do not expose publicly until decided (restrict security group or add API key).
+- API opens one DB connection per request (fine for demo scale; pool if needed).
+- The throwaway local DB currently contains leftover test fixture rows (tests TRUNCATE tables); it is not real data.
+- The local DB was found stopped at session start (sandbox restarts do this); restart with the commands above (remove stale postmaster.pid if needed).
 - `reading_id` in `alerts` is nullable by design (INVALID_GPS alerts refer to rejected records). Document in docs/design.md.
 - Alerts are created per reading; a vehicle that stays in a bad state raises a new alert each reading (no alert de-bouncing yet) — possible future improvement.
 - Lambda packaging: psycopg2 must be built for the Lambda runtime/arch (see etl/requirements.txt). Not yet addressed; do in Phase 6.

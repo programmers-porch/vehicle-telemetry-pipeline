@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-08 (session 3)
+- Phase 4: added FastAPI app (6 endpoints, pagination, filters, 404/422/503 handling, read-only DB sessions) and API README.
+- Added 31 API tests (no-DB + real PostgreSQL); smoke-tested on a live uvicorn server. Totals: 127 pass with DB, 107 pass / 20 skip without.
+
 ## 2026-11-07 (session 2)
 - Phase 2: added configurable thresholds, validator, transformer, alert generation (86 tests total without DB).
 - Phase 2: added Lambda handler (event parsing, error classification, summary metrics) with fake S3/DB tests.
