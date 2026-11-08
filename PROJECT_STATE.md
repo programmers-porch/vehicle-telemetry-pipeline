@@ -45,11 +45,11 @@ Branch: `main` (local only; no GitHub remote configured). 21 commits at time of 
 ## Tests
 Command (no DB; integration tests skip):
 `python3 -m pytest -q`
-Result: 107 passed, 20 skipped.
+Result: 116 passed, 20 skipped.
 
 Command (real local PostgreSQL):
 `TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=54329 TEST_DB_NAME=telemetry_test TEST_DB_USER=postgres python3 -m pytest -q`
-Result: 127 passed.
+Result: 136 passed.
 All required test cases from the spec are covered (valid telemetry, invalid speed, invalid GPS, RPM outlier, fuel/battery normalization, alert generation, Lambda event parsing, API health, API vehicle endpoint, API 404).
 
 ## AWS Resources
