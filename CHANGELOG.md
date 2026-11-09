@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-09 (session 4)
+- Recorded AWS decisions: user runs CLI commands themselves (no secrets shared), region ap-south-1, per-resource billing confirmation required.
+- AWS CLI identity check (`aws sts get-caller-identity`) is PENDING user execution; no AWS resources created.
+
 ## 2026-11-08 (session 3)
 - Phase 4: added FastAPI app (6 endpoints, pagination, filters, 404/422/503 handling, read-only DB sessions) and API README.
 - Added 40 API tests (no-DB + real PostgreSQL); smoke-tested on a live uvicorn server. Totals: 136 pass with DB, 116 pass / 20 skip without.

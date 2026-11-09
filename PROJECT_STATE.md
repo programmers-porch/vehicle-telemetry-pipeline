@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-11-08 08:10 IST
+2026-11-09 15:20 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
@@ -22,11 +22,14 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. ASK THE USER for AWS go-ahead: account access method (never secrets in chat), region, and approval for billable resources (see Blockers).
-2. Meanwhile (local, no AWS): write README.md (all sections in the spec), docs/design.md, docs/architecture.md,
-   docs/troubleshooting.md (use "Known Problems / Notes" below), and a DRAFT docs/deployment.md clearly marked UNVERIFIED.
-3. Add Lambda packaging script (psycopg2 for Lambda runtime/arch) - drafted locally, not run against AWS.
-4. Decide API authentication (none yet) before any public exposure.
+1. WAIT for the user to run the AWS CLI verification commands (given in chat 2026-11-09) and report the output of
+   `aws --version`, `aws configure get region` and `aws sts get-caller-identity` (account id may be redacted to last 4 digits).
+2. On success: mark identity check VERIFIED here, record caller type (root / IAM user / assumed role) in AWS Resources > IAM.
+   If the identity is ROOT, recommend creating a non-root admin identity before any resource is created.
+3. Then, still creating NO billable resources: user checks Billing > Credits / Free Plan status; set up an AWS Budget
+   (zero-spend or small monthly) with the user's confirmation; then Phase 5 (S3) preparation with cost explanation + confirmation.
+4. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
+   Lambda packaging script.
 
 ## Repository
 Branch: `main` (local only; no GitHub remote configured). 21 commits at time of writing.
@@ -62,13 +65,27 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
 - VPC: none
 
 ## AWS Deployment Status
-Nothing deployed or created. No AWS credentials used or available.
-Phases 5–10 are BLOCKED — AWS credentials/access required (account, region, approval for billable resources).
+Nothing deployed or created. No AWS resources exist.
+AWS setup: user decisions recorded (see "AWS Access & Billing Policy"). Local AWS CLI identity check: **PENDING** - the user has
+not yet reported the output of `aws sts get-caller-identity`. Do NOT mark VERIFIED until they do.
+
+## AWS Access & Billing Policy (user decisions, 2026-11-09)
+- Access: the USER runs all AWS CLI commands on their own Windows machine and returns only non-sensitive output.
+  I must NEVER request, store or handle access keys, secret keys, passwords, MFA codes or other secrets. Prefer `aws login` or
+  IAM Identity Center (short-lived credentials); do not use `aws configure` with long-lived access keys. Commands must be PowerShell-compatible.
+- Region: `ap-south-1` (Mumbai) is the project default. Do NOT change it without telling the user first.
+- Billing: approval to use AWS services is NOT blanket approval for billable resources. Before creating EC2, RDS, CloudWatch logs,
+  Glue, NAT Gateway or anything potentially chargeable I must: check the user's Free Plan/credit status, explain what/why, give expected
+  cost or free-plan coverage, give cleanup/deletion commands, use the smallest suitable config, avoid NAT Gateway and unnecessary public IPs,
+  keep RDS private where practical, set CloudWatch log retention, and get explicit user confirmation first.
+- Do not create infrastructure just because an AWS onboarding wizard recommends it.
+- Free Plan facts (AWS blog, retrieved 2026-11-09): accounts created on/after 2025-07-15 get $100 credit (+ up to $100 earnable), Free Plan lasts
+  6 months or until credits run out; user's plan type/credit balance is NOT yet known - must be checked in Billing > Credits before any billable step.
 
 ## Environment Variables
 See `.env.example`. Test-only: TEST_DB_HOST, TEST_DB_PORT, TEST_DB_NAME, TEST_DB_USER, TEST_DB_PASSWORD.
 Optional: TH_<THRESHOLD_NAME> overrides (see etl/config.py), LOG_LEVEL, DB_CONNECT_TIMEOUT.
-AWS_REGION in `.env.example` (ap-south-1) is only a placeholder; the user has NOT chosen a region.
+AWS_REGION=ap-south-1 (confirmed by the user on 2026-11-09).
 
 ## Local dev database (throwaway, NOT an AWS resource)
 PostgreSQL 16 cluster at `/var/lib/postgresql/devpg-telemetry`, port 54329, listens on 127.0.0.1, trust auth, DB `telemetry_test`
@@ -113,7 +130,7 @@ cd generator && python3 generator.py --batches 2 --seed 1 --output-dir output
 No billable resources exist. Before Phase 5+ confirm Free Tier status and warn about RDS, EC2, public IPv4, CloudWatch logs, Secrets Manager.
 
 ## Blockers
-- AWS account/region/credentials not provided (blocks Phases 5–10 only). Phases 4 and 11 (docs) can proceed locally.
+- Phases 5-10: waiting on the user's AWS CLI identity check (PENDING) and, per resource, explicit billing confirmation. Local work is not blocked.
 
 ## Resume Instructions
 1. Read this file.
