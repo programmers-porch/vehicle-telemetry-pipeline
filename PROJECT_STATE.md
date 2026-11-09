@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-11-09 15:20 IST
+2026-11-09 15:45 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
@@ -22,13 +22,12 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. WAIT for the user to run the AWS CLI verification commands (given in chat 2026-11-09) and report the output of
-   `aws --version`, `aws configure get region` and `aws sts get-caller-identity` (account id may be redacted to last 4 digits).
-2. On success: mark identity check VERIFIED here, record caller type (root / IAM user / assumed role) in AWS Resources > IAM.
-   If the identity is ROOT, recommend creating a non-root admin identity before any resource is created.
-3. Then, still creating NO billable resources: user checks Billing > Credits / Free Plan status; set up an AWS Budget
-   (zero-spend or small monthly) with the user's confirmation; then Phase 5 (S3) preparation with cost explanation + confirmation.
-4. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
+1. User fixes the CLI region mismatch (diagnostics given in chat 2026-11-09: `aws configure list`, env vars AWS_REGION / AWS_DEFAULT_REGION /
+   AWS_PROFILE, `aws configure list-profiles`), then reports `aws configure list` output. Mark region VERIFIED only after it shows ap-south-1.
+2. User checks Billing and Cost Management > Credits (plan type, credit balance, expiry) and reports non-sensitive facts only.
+3. With the user's confirmation, set up an AWS Budget alert (cost explanation first). Still NO billable resources.
+4. Then Phase 5 (S3): explain, cost, cleanup, ask for confirmation, give `aws s3api ... --region ap-south-1` commands.
+5. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
    Lambda packaging script.
 
 ## Repository
@@ -66,8 +65,14 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
 
 ## AWS Deployment Status
 Nothing deployed or created. No AWS resources exist.
-AWS setup: user decisions recorded (see "AWS Access & Billing Policy"). Local AWS CLI identity check: **PENDING** - the user has
-not yet reported the output of `aws sts get-caller-identity`. Do NOT mark VERIFIED until they do.
+- AWS CLI: aws-cli 2.39.6 on Windows 11 - VERIFIED (user-reported output, 2026-11-09).
+- Identity check (`aws sts get-caller-identity`): VERIFIED (user-reported). Caller is an ASSUMED ROLE, not root:
+  `assumed-role/AccountFullAccessRole/<session>`, account ID masked here as `...4923` (user masked it; keep masked in the repo).
+  Note: this role is broad (full account access) - fine for the user's setup work; project roles (Lambda/EC2) must still be least privilege.
+- Region: **NOT VERIFIED / MISMATCH.** `aws configure get region` returned `ap-southeast-2` (Sydney), but the project region is `ap-south-1`.
+  Likely cause: region comes from a named profile or an AWS_REGION/AWS_DEFAULT_REGION environment variable, not the default profile.
+  Must be fixed before ANY resource is created (resources would otherwise land in the wrong region). Always pass `--region ap-south-1` explicitly in commands.
+- Free Plan / credit status: NOT YET CHECKED.
 
 ## AWS Access & Billing Policy (user decisions, 2026-11-09)
 - Access: the USER runs all AWS CLI commands on their own Windows machine and returns only non-sensitive output.
@@ -130,7 +135,8 @@ cd generator && python3 generator.py --batches 2 --seed 1 --output-dir output
 No billable resources exist. Before Phase 5+ confirm Free Tier status and warn about RDS, EC2, public IPv4, CloudWatch logs, Secrets Manager.
 
 ## Blockers
-- Phases 5-10: waiting on the user's AWS CLI identity check (PENDING) and, per resource, explicit billing confirmation. Local work is not blocked.
+- Region mismatch in the user's CLI (ap-southeast-2 vs required ap-south-1) must be fixed before creating anything.
+- Free Plan/credit status unknown; per-resource billing confirmation still required. Local work is not blocked.
 
 ## Resume Instructions
 1. Read this file.
