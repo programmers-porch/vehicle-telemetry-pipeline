@@ -3,6 +3,7 @@
 ## 2026-11-09 (session 4)
 - Recorded AWS decisions: user runs CLI commands themselves (no secrets shared), region originally ap-south-1, per-resource billing confirmation required.
 - AWS CLI 2.39.6 and identity check VERIFIED (user-reported): signed in via assumed role, not root. No AWS resources created.
+- AWS Budget `telemetry-monthly-guardrail` ($10/month) created by the user and VERIFIED; a pre-existing `VehicleTelemetry-Budget` ($1) also exists.
 - User reports Free Plan, $120 credit, expiry <expiry date>.
 - CLI region is ap-southeast-2; user decided the project uses ap-southeast-2 (Sydney) instead of ap-south-1. Updated `.env.example` and state.
 

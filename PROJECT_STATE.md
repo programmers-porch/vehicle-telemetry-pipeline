@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-11-09 16:10 IST
+2026-11-09 16:25 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
@@ -22,8 +22,11 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. Propose an AWS Budget alert (cost verified from AWS pricing page first); user confirms; user runs the command. Still NO billable resources.
-2. Then Phase 5 (S3): explain, cost (ap-southeast-2 pricing), cleanup, ask for confirmation, then give `aws s3api ... --region ap-southeast-2` commands.
+1. Phase 5 (S3): plan + cost + cleanup presented to the user; WAIT for their go-ahead (and lifecycle choice) before giving create commands.
+   Proposed: bucket `vehicle-telemetry-raw-<random>` in ap-southeast-2, Block Public Access ON, SSE-S3, versioning ON,
+   lifecycle (abort incomplete multipart 7d, expire noncurrent versions 30d, expire raw/ 90d). No Glacier/IA transition: tiny objects
+   incur minimum-size/duration charges.
+2. Then verify upload with the generator's s3_uploader.py (user runs it locally with their SSO/login credentials) - mark S3 upload VERIFIED only after real output.
 3. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
    Lambda packaging script.
 
@@ -57,7 +60,9 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
 - RDS: none
 - EC2: none
 - CloudWatch: none
-- IAM: none
+- IAM: none created
+- Budgets (user-created, free): `telemetry-monthly-guardrail` ($10/month, gross usage before credits; alerts 50% actual, 100% actual, 100% forecast) - VERIFIED via user-reported `aws budgets describe-budgets`.
+  Also present: `VehicleTelemetry-Budget` ($1.0 USD) - created by the user earlier (not by me); its alert settings are unknown.
 - VPC: none
 
 ## AWS Deployment Status
