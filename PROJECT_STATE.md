@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-11-09 15:45 IST
+2026-11-09 16:00 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
@@ -22,12 +22,10 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. User fixes the CLI region mismatch (diagnostics given in chat 2026-11-09: `aws configure list`, env vars AWS_REGION / AWS_DEFAULT_REGION /
-   AWS_PROFILE, `aws configure list-profiles`), then reports `aws configure list` output. Mark region VERIFIED only after it shows ap-south-1.
-2. User checks Billing and Cost Management > Credits (plan type, credit balance, expiry) and reports non-sensitive facts only.
-3. With the user's confirmation, set up an AWS Budget alert (cost explanation first). Still NO billable resources.
-4. Then Phase 5 (S3): explain, cost, cleanup, ask for confirmation, give `aws s3api ... --region ap-south-1` commands.
-5. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
+1. User checks Billing and Cost Management > Credits (plan type, credit balance, expiry) and reports non-sensitive facts only.
+2. With the user's confirmation, set up an AWS Budget alert (cost explanation first). Still NO billable resources.
+3. Then Phase 5 (S3): explain, cost (ap-southeast-2 pricing), cleanup, ask for confirmation, then give `aws s3api ... --region ap-southeast-2` commands.
+4. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
    Lambda packaging script.
 
 ## Repository
@@ -69,16 +67,18 @@ Nothing deployed or created. No AWS resources exist.
 - Identity check (`aws sts get-caller-identity`): VERIFIED (user-reported). Caller is an ASSUMED ROLE, not root:
   `assumed-role/AccountFullAccessRole/<session>`, account ID masked here as `...4923` (user masked it; keep masked in the repo).
   Note: this role is broad (full account access) - fine for the user's setup work; project roles (Lambda/EC2) must still be least privilege.
-- Region: **NOT VERIFIED / MISMATCH.** `aws configure get region` returned `ap-southeast-2` (Sydney), but the project region is `ap-south-1`.
-  Likely cause: region comes from a named profile or an AWS_REGION/AWS_DEFAULT_REGION environment variable, not the default profile.
-  Must be fixed before ANY resource is created (resources would otherwise land in the wrong region). Always pass `--region ap-south-1` explicitly in commands.
+- Region: **ap-southeast-2 (Sydney)** - VERIFIED as the CLI's configured region (user-reported `aws configure get region`).
+  The user decided on 2026-11-09 to use ap-southeast-2 because they believe their Free Tier account cannot use ap-south-1.
+  (Unconfirmed: AWS Free Plan itself does not normally restrict regions; a restriction would more likely come from the role/organization policy.
+  An optional read-only check was offered; not required.) Always pass `--region ap-southeast-2` explicitly in commands.
+  Note: S3 `create-bucket` outside us-east-1 needs `--create-bucket-configuration LocationConstraint=ap-southeast-2`.
 - Free Plan / credit status: NOT YET CHECKED.
 
 ## AWS Access & Billing Policy (user decisions, 2026-11-09)
 - Access: the USER runs all AWS CLI commands on their own Windows machine and returns only non-sensitive output.
   I must NEVER request, store or handle access keys, secret keys, passwords, MFA codes or other secrets. Prefer `aws login` or
   IAM Identity Center (short-lived credentials); do not use `aws configure` with long-lived access keys. Commands must be PowerShell-compatible.
-- Region: `ap-south-1` (Mumbai) is the project default. Do NOT change it without telling the user first.
+- Region: `ap-southeast-2` (Sydney) is the project region (changed from the original ap-south-1 by the user's decision on 2026-11-09). Do NOT change it again without telling the user first.
 - Billing: approval to use AWS services is NOT blanket approval for billable resources. Before creating EC2, RDS, CloudWatch logs,
   Glue, NAT Gateway or anything potentially chargeable I must: check the user's Free Plan/credit status, explain what/why, give expected
   cost or free-plan coverage, give cleanup/deletion commands, use the smallest suitable config, avoid NAT Gateway and unnecessary public IPs,
@@ -90,7 +90,7 @@ Nothing deployed or created. No AWS resources exist.
 ## Environment Variables
 See `.env.example`. Test-only: TEST_DB_HOST, TEST_DB_PORT, TEST_DB_NAME, TEST_DB_USER, TEST_DB_PASSWORD.
 Optional: TH_<THRESHOLD_NAME> overrides (see etl/config.py), LOG_LEVEL, DB_CONNECT_TIMEOUT.
-AWS_REGION=ap-south-1 (confirmed by the user on 2026-11-09).
+AWS_REGION=ap-southeast-2 (user's decision, 2026-11-09).
 
 ## Local dev database (throwaway, NOT an AWS resource)
 PostgreSQL 16 cluster at `/var/lib/postgresql/devpg-telemetry`, port 54329, listens on 127.0.0.1, trust auth, DB `telemetry_test`
@@ -135,8 +135,7 @@ cd generator && python3 generator.py --batches 2 --seed 1 --output-dir output
 No billable resources exist. Before Phase 5+ confirm Free Tier status and warn about RDS, EC2, public IPv4, CloudWatch logs, Secrets Manager.
 
 ## Blockers
-- Region mismatch in the user's CLI (ap-southeast-2 vs required ap-south-1) must be fixed before creating anything.
-- Free Plan/credit status unknown; per-resource billing confirmation still required. Local work is not blocked.
+- Free Plan/credit status unknown; per-resource billing confirmation still required before any billable resource. Local work is not blocked.
 
 ## Resume Instructions
 1. Read this file.

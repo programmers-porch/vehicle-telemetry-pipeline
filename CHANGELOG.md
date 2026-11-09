@@ -1,9 +1,9 @@
 # Changelog
 
 ## 2026-11-09 (session 4)
-- Recorded AWS decisions: user runs CLI commands themselves (no secrets shared), region ap-south-1, per-resource billing confirmation required.
+- Recorded AWS decisions: user runs CLI commands themselves (no secrets shared), region originally ap-south-1, per-resource billing confirmation required.
 - AWS CLI 2.39.6 and identity check VERIFIED (user-reported): signed in via assumed role, not root. No AWS resources created.
-- Found CLI default region is ap-southeast-2, not ap-south-1; region fix pending before any resource creation.
+- CLI region is ap-southeast-2; user decided the project uses ap-southeast-2 (Sydney) instead of ap-south-1. Updated `.env.example` and state.
 
 ## 2026-11-08 (session 3)
 - Phase 4: added FastAPI app (6 endpoints, pagination, filters, 404/422/503 handling, read-only DB sessions) and API README.
