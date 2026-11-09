@@ -2,7 +2,7 @@
 
 ## 2026-11-09 (session 4, cont.)
 - S3 bucket (ap-southeast-2) created by the user and VERIFIED: public access blocked, SSE-S3, versioning, 4 lifecycle rules.
-- Added manual S3 setup/cleanup PowerShell scripts under `infra/manual/` (unverified until the user runs them).
+- Added manual S3 setup/cleanup PowerShell scripts under `infra/manual/` (setup script has been run by the user; cleanup script not run).
 
 ## 2026-11-09 (session 4)
 - Recorded AWS decisions: user runs CLI commands themselves (no secrets shared), region originally ap-south-1, per-resource billing confirmation required.

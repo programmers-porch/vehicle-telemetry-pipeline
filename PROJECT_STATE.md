@@ -1,10 +1,10 @@
 # Project State
 
 ## Last Updated
-2026-11-09 19:00 IST
+2026-11-09 23:10 IST
 
 ## Current Phase
-Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
+Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED, upload test in progress. Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
 
 ## Overall Status
 IN PROGRESS
@@ -22,7 +22,7 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. First upload test (in progress): user uploads a generator-produced sample batch with `aws s3 cp` and runs `aws s3 ls` / `head-object`.
+1. First upload test (in progress; generator.py and s3_uploader.py were sent to the user 2026-11-09 23:10): user generates a sample batch with `python generator.py`, uploads it with `aws s3 cp`, then runs `list-objects-v2` / `head-object` and an anonymous HTTPS GET (expect 403).
    Mark "S3 upload" VERIFIED only after real output. Python `s3_uploader.py` against real S3 is a separate later check (boto3 credential chain with
    the user's sign-in method is untested).
 2. Then Phase 6/7 planning with cost + confirmation BEFORE creating anything: RDS PostgreSQL (private, smallest eligible instance, single-AZ, small storage),
