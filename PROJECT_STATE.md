@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-11-09 17:20 IST
+2026-11-09 19:00 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
@@ -22,13 +22,13 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. User ran/will run `infra/manual/01_create_s3_bucket.ps1` (APPROVED by user: "go", 2026-11-09; includes the lifecycle deviation: expire raw/ at 90d, no Glacier/IA).
-   WAIT for the user's verification output (public-access-block, encryption, versioning, lifecycle rule IDs, bucket location). Mark S3 VERIFIED only then.
-   Record the bucket name (non-secret) in AWS Resources > S3 and in docs.
-2. Then a first real upload test: give the user the generator (SendUserFile / instructions) and have them run `s3_uploader.py` (or `aws s3 cp`) with their own credentials.
-3. Then Phase 6 (Lambda): explain cost/IAM role/packaging (psycopg2 for Lambda), get confirmation. RDS (Phase 7) comes before the Lambda can write to the DB: decide private-RDS networking
-   (Lambda in VPC needs VPC endpoint for S3 - avoid NAT Gateway) and present costs first.
-4. Local, no AWS needed: README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md, Lambda packaging script.
+1. First upload test (in progress): user uploads a generator-produced sample batch with `aws s3 cp` and runs `aws s3 ls` / `head-object`.
+   Mark "S3 upload" VERIFIED only after real output. Python `s3_uploader.py` against real S3 is a separate later check (boto3 credential chain with
+   the user's sign-in method is untested).
+2. Then Phase 6/7 planning with cost + confirmation BEFORE creating anything: RDS PostgreSQL (private, smallest eligible instance, single-AZ, small storage),
+   Lambda (in VPC to reach private RDS; avoid NAT Gateway; S3 gateway endpoint is free), IAM roles least-privilege, CloudWatch log retention.
+   Present Free Plan eligibility/cost per resource and get explicit confirmation each time.
+3. Local, no AWS needed: README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md, Lambda packaging script.
 
 ## Repository
 Branch: `main` (local only; no GitHub remote configured). 21 commits at time of writing.
@@ -55,7 +55,10 @@ Result: 136 passed.
 All required test cases from the spec are covered (valid telemetry, invalid speed, invalid GPS, RPM outlier, fuel/battery normalization, alert generation, Lambda event parsing, API health, API vehicle endpoint, API 404).
 
 ## AWS Resources
-- S3: bucket creation commands issued to the user (`infra/manual/01_create_s3_bucket.ps1`); creation NOT YET VERIFIED. Bucket name: unknown until reported.
+- S3: raw telemetry bucket in ap-southeast-2 - VERIFIED (user-reported outputs, 2026-11-09): Block Public Access all 4 true; SSE-S3 (AES256) default encryption;
+  versioning Enabled; lifecycle rules abort-incomplete-multipart, expire-raw-90d, expire-noncurrent-versions-30d, remove-expired-delete-markers all Enabled;
+  location ap-southeast-2. Bucket name (non-secret) is in the user's `S3_BUCKET_NAME` user env var; the user has not pasted it here yet.
+  No object uploaded yet; no event notification configured yet (Lambda not created).
 - Lambda: none
 - RDS: none
 - EC2: none
