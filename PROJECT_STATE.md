@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-11-09 16:00 IST
+2026-11-09 16:10 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phases 5-10 BLOCKED on AWS access. Phase 11 (documentation) can proceed locally.
@@ -22,10 +22,9 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. User checks Billing and Cost Management > Credits (plan type, credit balance, expiry) and reports non-sensitive facts only.
-2. With the user's confirmation, set up an AWS Budget alert (cost explanation first). Still NO billable resources.
-3. Then Phase 5 (S3): explain, cost (ap-southeast-2 pricing), cleanup, ask for confirmation, then give `aws s3api ... --region ap-southeast-2` commands.
-4. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
+1. Propose an AWS Budget alert (cost verified from AWS pricing page first); user confirms; user runs the command. Still NO billable resources.
+2. Then Phase 5 (S3): explain, cost (ap-southeast-2 pricing), cleanup, ask for confirmation, then give `aws s3api ... --region ap-southeast-2` commands.
+3. Local, no AWS needed (can continue any time): README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md,
    Lambda packaging script.
 
 ## Repository
@@ -72,7 +71,9 @@ Nothing deployed or created. No AWS resources exist.
   (Unconfirmed: AWS Free Plan itself does not normally restrict regions; a restriction would more likely come from the role/organization policy.
   An optional read-only check was offered; not required.) Always pass `--region ap-southeast-2` explicitly in commands.
   Note: S3 `create-bucket` outside us-east-1 needs `--create-bucket-configuration LocationConstraint=ap-southeast-2`.
-- Free Plan / credit status: NOT YET CHECKED.
+- Free Plan / credit status (user-reported, 2026-11-09): plan = Free; credit balance = $120; credits expire <expiry date>.
+  Under the Free Plan nothing is charged unless the user upgrades (per AWS); when credits or 6 months end, AWS emails upgrade instructions.
+  Still require per-resource explanation + confirmation before creating anything.
 
 ## AWS Access & Billing Policy (user decisions, 2026-11-09)
 - Access: the USER runs all AWS CLI commands on their own Windows machine and returns only non-sensitive output.
