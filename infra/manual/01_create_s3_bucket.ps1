@@ -1,5 +1,5 @@
 # Phase 5 - raw telemetry S3 bucket (manual, PowerShell).
-# STATUS: written 2026-11-09; NOT VERIFIED until the user reports the output of the verification commands.
+# STATUS: executed by the user and configuration VERIFIED on 2026-11-09 (BPA, SSE-S3, versioning, lifecycle, location).
 # Cost: S3 only (a few cents/month at this scale). Cleanup: 99_delete_s3_bucket.ps1
 # Run from an empty scratch folder; it writes two temporary JSON files (deleted at the end).
 
