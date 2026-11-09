@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-09 (session 4, cont.)
+- Added manual S3 setup/cleanup PowerShell scripts under `infra/manual/` (unverified until the user runs them).
+
 ## 2026-11-09 (session 4)
 - Recorded AWS decisions: user runs CLI commands themselves (no secrets shared), region originally ap-south-1, per-resource billing confirmation required.
 - AWS CLI 2.39.6 and identity check VERIFIED (user-reported): signed in via assumed role, not root. No AWS resources created.
