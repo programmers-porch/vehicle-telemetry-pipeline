@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 10:30 IST
+2026-12-04 10:40 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -41,8 +41,8 @@ IN PROGRESS
      - New Free Plan accounts have NO 750-hour RDS allowance (that is the legacy 12-month tier for pre-2025-07-15 accounts): usage just consumes credits. RDS/EC2 instance-class eligibility under the Free Plan is NOT documented in sources read.
      - AWS CLI `aws freetier get-account-plan-state` returns accountPlanType FREE/PAID, accountPlanStatus, remaining credits, expiry (region not stated in docs; probably us-east-1).
      - Estimate (labelled estimate): ~$0.70/day all-in while RDS runs (compute ~$0.60 + storage ~$0.09 + cents) -> ~$2 for 3 days, ~$5 for 7 days, ~$21 for 30 days.
-     - RESULTS (user-reported 2026-12-04): engine versions 16.11-16.16 exist in ap-southeast-2 (describe-db-engine-versions). NOT yet confirmed: that db.t4g.micro can order 16.x with gp3
-       (only 18.7 confirmed orderable on the class) -> user to run the orderable query for `starts_with(EngineVersion,'16.') && StorageType=='gp3'`.
+     - RESULTS (user-reported 2026-12-04): engine versions 16.11-16.16 exist in ap-southeast-2. VERIFIED: db.t4g.micro can order PostgreSQL 16.11-16.16 with gp3 storage, min storage 20 GB
+       (describe-orderable-db-instance-options). Planned engine version: 16.16 (newest 16.x). Free-plan CLASS eligibility is still unconfirmed (only the create call tests it).
      - `aws freetier get-account-plan-state --region us-east-1` (works): accountPlanType FREE, status ACTIVE, remaining credits about 120 USD, expires <expiry date>. (Account id not stored.)
        Confirms the plan only, NOT RDS instance-class eligibility; the only real test is the create call (expected to fail without billing if disallowed - unconfirmed).
      - OFFICIAL prices (AWS Price List API, Sydney, user-run): RDS PostgreSQL db.t4g.micro Single-AZ = $0.025/hr; gp3 Single-AZ = $0.138/GB-month (Multi-AZ = $0.276).
