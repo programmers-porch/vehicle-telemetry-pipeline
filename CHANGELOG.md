@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-04 (session 5)
+- VERIFIED (user-run): EC2 t4g.micro running the API behind an IP-restricted SG; /health ok, 401 without API key, data with key (5 vehicles, 2 alerts). Added deploy packaging (`infra/build_deploy.py`), `infra/ec2/bootstrap.sh`, EC2 role script (verified) and `96_delete_ec2.ps1` (not run).
 - API: added optional API-key authentication (`API_KEY` / `X-API-Key`, /health open, off when unset) with 16 new tests. Totals: 152 pass with DB, 126 pass / 26 skip without. Tested locally only.
 - S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
 - Added `infra/build_lambda.py` (builds Lambda zip for python3.13/arm64 incl. psycopg2); user chose build-verify-delete.
