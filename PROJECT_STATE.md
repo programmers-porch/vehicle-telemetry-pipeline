@@ -24,7 +24,13 @@ IN PROGRESS
 ## Next Task
 1. DONE 2026-12-04: S3 upload test VERIFIED (user-reported): `raw/2026/12/04/telemetry_033127.json` (1338 bytes) uploaded with `aws s3 cp`; head-object shows ServerSideEncryption AES256 + a VersionId; anonymous HTTPS GET returned 403.
    OPTIONAL later: run `s3_uploader.py` (boto3 credential chain with the user's sign-in method is untested).
-2. Then Phase 6/7 planning with cost + confirmation BEFORE creating anything: RDS PostgreSQL (private, smallest eligible instance, single-AZ, small storage),
+2. Phase 6/7 planning IN PROGRESS (nothing created). Research 2026-12-04 (AWS pages + one third-party estimate):
+   - Free Plan: account CLOSES on its own 6 months after opening (user's expiry <expiry date>) or when credits run out; no charges unless upgraded; workloads cannot scale beyond credits.
+   - AWS pages do NOT state which RDS instance classes / EC2 types are Free-Plan eligible, nor public IPv4 charges. Eligibility unconfirmed; creation of an ineligible class should fail rather than bill (unconfirmed).
+   - Third-party estimate (bytebase.com, NOT AWS): db.t4g.micro PostgreSQL in Sydney ~ $18/month compute only (2 vCPU, 1 GiB); storage/backups extra. 24/7 for ~5 months would burn most of the $120 credit.
+   - Proposed strategy: build -> verify end-to-end within days -> delete RDS/EC2 (keep scripts; Terraform in Phase 10 recreates on demand). Alternative: keep running (costly).
+   - Next: user runs READ-ONLY discovery commands (default VPC, subnets, stray RDS/EC2/NAT, orderable Postgres versions), then user decides run-style (build-verify-delete vs always-on), then present exact RDS create plan for confirmation.
+   Planned design: RDS PostgreSQL (private, smallest eligible instance, single-AZ, small storage),
    Lambda (in VPC to reach private RDS; avoid NAT Gateway; S3 gateway endpoint is free), IAM roles least-privilege, CloudWatch log retention.
    Present Free Plan eligibility/cost per resource and get explicit confirmation each time.
 3. Local, no AWS needed: README.md, docs/design.md, architecture.md, troubleshooting.md, draft deployment.md, Lambda packaging script.

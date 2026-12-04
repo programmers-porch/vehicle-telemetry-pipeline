@@ -2,6 +2,7 @@
 
 ## 2026-12-04 (session 5)
 - S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
+- Researched Free Plan/RDS cost facts for Phase 6/7 planning (recorded in PROJECT_STATE.md); nothing created.
 - Session resumed after a pause; repo intact, 116 tests pass (20 DB tests skipped; local test DB was stopped).
 
 ## 2026-11-09 (session 4, cont.)
