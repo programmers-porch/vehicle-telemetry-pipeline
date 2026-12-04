@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 11:10 IST
+2026-12-04 11:25 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -54,7 +54,14 @@ IN PROGRESS
      - NEXT (stage 2, needs a SEPARATE explicit user confirmation): create RDS `telemetry-db` - postgres 16.16, db.t4g.micro, gp3 20 GB, Single-AZ, encrypted, --no-publicly-accessible,
        subnet group telemetry-db-subnets, SG telemetry-rds-sg, backup retention 1 day, db name `telemetry`, master user `telemetry_admin`, password generated LOCALLY by the user (never shared with the agent),
        no performance insights / enhanced monitoring, deletion protection off. Meter ~ $0.69/day starts at creation. Delete: `aws rds delete-db-instance --db-instance-identifier telemetry-db --skip-final-snapshot --delete-automated-backups` (destructive; confirm first).
-     - Do NOT create RDS until the user confirms stage 2. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
+     - STAGE 2 APPROVED by the user ("confirm RDS", 2026-12-04 ~09:35 IST local) with CONDITIONS (binding):
+       1. Password generated locally by the user; NEVER in chat, source, Git, logs or this file.  2. Never upgrade the account Free Plan -> Paid.
+       3. If creation fails, do NOT choose a larger instance or enable extra paid features (stop and report).  4. Report actual RDS status/config after creation.
+       5. Verify Lambda-to-RDS connectivity and a test DB write.  6. Keep the DB running ONLY for the planned integration-testing session.
+       7. Ask for explicit confirmation BEFORE deleting the DB.  8. Record creation date + cleanup instructions here, with no credentials or account IDs.
+       Process: commands in SMALL BATCHES; each command is shown to the user before they run it.
+     - RDS creation date: NOT YET CREATED (record here when created). Batch 1 = local password generation (DPAPI-encrypted file in the user's profile, outside the repo).
+     - Planned integration flow: db-init Lambda (same zip, handler migrate) applies schema.sql + connectivity check -> ETL Lambda S3 trigger -> test object in raw/ -> verify rows via a read-only check Lambda/CLI -> then ask to delete. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
    - Lambda package: `python infra/build_lambda.py` -> `build/lambda.zip` (2.8 MB; python3.13, arm64, psycopg2-binary 2.9.10; handler `lambda_function.lambda_handler`;
