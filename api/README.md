@@ -10,6 +10,13 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 Swagger UI: `http://127.0.0.1:8000/docs`
 
+**Authentication (optional).** If the `API_KEY` environment variable is set, every `/api/*` endpoint requires a matching `X-API-Key` header (401 otherwise; compared in constant time, never logged or echoed). `/health` stays open for monitoring. If `API_KEY` is unset or empty, auth is disabled (local development). The key is a shared secret: keep it in the environment, never in Git.
+
+```bash
+export API_KEY=...   # server side
+curl -H "X-API-Key: $API_KEY" http://127.0.0.1:8000/api/vehicles
+```
+
 | Endpoint | Notes |
 |----------|-------|
 | `GET /health` | 200 `{"status":"ok","database":"up"}`; 503 if the DB is unreachable |

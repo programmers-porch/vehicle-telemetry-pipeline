@@ -96,6 +96,7 @@ Branch: `main` (local only; no GitHub remote configured). 21 commits at time of 
 - generator/: generator.py, s3_uploader.py, requirements.txt, README.md
 - etl/: config.py, validator.py, transformer.py, alerts.py, db.py, lambda_function.py, schema.sql, requirements.txt, README.md
 - api/: app.py, database.py, models.py, schemas.py, requirements.txt, README.md
+- api/app.py has optional API-key auth (env `API_KEY`, header `X-API-Key`; off when unset; /health open). IMPLEMENTED + TESTED locally; not yet DEPLOYED.
 - tests/: test_generator.py, test_transformer.py, test_lambda.py, test_db_integration.py, test_api.py
 - Empty dirs: infra/, docs/
 
@@ -105,11 +106,11 @@ Branch: `main` (local only; no GitHub remote configured). 21 commits at time of 
 ## Tests
 Command (no DB; integration tests skip):
 `python3 -m pytest -q`
-Result: 116 passed, 20 skipped.
+Result: 126 passed, 26 skipped.
 
 Command (real local PostgreSQL):
 `TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=54329 TEST_DB_NAME=telemetry_test TEST_DB_USER=postgres python3 -m pytest -q`
-Result: 136 passed.
+Result: 152 passed.
 All required test cases from the spec are covered (valid telemetry, invalid speed, invalid GPS, RPM outlier, fuel/battery normalization, alert generation, Lambda event parsing, API health, API vehicle endpoint, API 404).
 
 ## AWS Resources

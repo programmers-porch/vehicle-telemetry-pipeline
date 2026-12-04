@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-04 (session 5)
+- API: added optional API-key authentication (`API_KEY` / `X-API-Key`, /health open, off when unset) with 16 new tests. Totals: 152 pass with DB, 126 pass / 26 skip without. Tested locally only.
 - S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
 - Added `infra/build_lambda.py` (builds Lambda zip for python3.13/arm64 incl. psycopg2); user chose build-verify-delete.
 - Read-only discovery (user-run): default VPC with 3 subnets in ap-southeast-2; no stray RDS/EC2/NAT resources.
