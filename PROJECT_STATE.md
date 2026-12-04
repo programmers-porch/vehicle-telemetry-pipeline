@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 10:10 IST
+2026-12-04 10:30 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -41,7 +41,14 @@ IN PROGRESS
      - New Free Plan accounts have NO 750-hour RDS allowance (that is the legacy 12-month tier for pre-2025-07-15 accounts): usage just consumes credits. RDS/EC2 instance-class eligibility under the Free Plan is NOT documented in sources read.
      - AWS CLI `aws freetier get-account-plan-state` returns accountPlanType FREE/PAID, accountPlanStatus, remaining credits, expiry (region not stated in docs; probably us-east-1).
      - Estimate (labelled estimate): ~$0.70/day all-in while RDS runs (compute ~$0.60 + storage ~$0.09 + cents) -> ~$2 for 3 days, ~$5 for 7 days, ~$21 for 30 days.
-     - User must run read-only commands: orderable 16.x + gp3 check, freetier plan state, Pricing API queries (given in chat 2026-12-04). Do NOT create RDS until reported and user says go.
+     - RESULTS (user-reported 2026-12-04): engine versions 16.11-16.16 exist in ap-southeast-2 (describe-db-engine-versions). NOT yet confirmed: that db.t4g.micro can order 16.x with gp3
+       (only 18.7 confirmed orderable on the class) -> user to run the orderable query for `starts_with(EngineVersion,'16.') && StorageType=='gp3'`.
+     - `aws freetier get-account-plan-state --region us-east-1` (works): accountPlanType FREE, status ACTIVE, remaining credits about 120 USD, expires <expiry date>. (Account id not stored.)
+       Confirms the plan only, NOT RDS instance-class eligibility; the only real test is the create call (expected to fail without billing if disallowed - unconfirmed).
+     - OFFICIAL prices (AWS Price List API, Sydney, user-run): RDS PostgreSQL db.t4g.micro Single-AZ = $0.025/hr; gp3 Single-AZ = $0.138/GB-month (Multi-AZ = $0.276).
+       => 20 GB gp3 = $2.76/mo ($0.091/day); compute $0.60/day; total ~$0.69/day -> ~$2.07 / 3 days, ~$4.84 / 7 days, ~$20.7 / 30 days; 24/7 until plan expiry (155 days) ~ $107 of the ~$120 credit.
+       Backups free up to 100% of provisioned storage (standard RDS rule; not re-verified from the price list). CloudWatch Logs prices NOT yet pulled (expected cents).
+     - Do NOT create RDS until the user says go. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
    - Lambda package: `python infra/build_lambda.py` -> `build/lambda.zip` (2.8 MB; python3.13, arm64, psycopg2-binary 2.9.10; handler `lambda_function.lambda_handler`;
