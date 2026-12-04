@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 12:10 IST
+2026-12-04 12:30 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -61,6 +61,12 @@ IN PROGRESS
        7. Ask for explicit confirmation BEFORE deleting the DB.  8. Record creation date + cleanup instructions here, with no credentials or account IDs.
        Process: commands in SMALL BATCHES; each command is shown to the user before they run it.
      - RDS creation date: NOT YET CREATED (record here when created). Batch 1 DONE (user-reported): 32-char password generated locally; DPAPI-encrypted copy saved as `telemetry-db-pass.dpapi` in the user's Windows profile (outside the repo; user must not delete it). The password itself was never shown to the agent. Batch 2 DONE (create-db-instance). Batch 3 = wait for `available` + verify configuration + capture endpoint into a local variable (not pasted).
+     - LAMBDA PLAN (in progress, small batches, each command shown first): zip `build/lambda.zip` REBUILT (python3.13/arm64; includes db_admin.py + schema.sql) and SENT to the user (save as lambda.zip).
+       Functions: `telemetry-db-admin` (handler db_admin.handler: {"action":"init"|"status"}) and `telemetry-etl` (handler lambda_function.lambda_handler), both in the default VPC (3 subnets) with SG telemetry-lambda-sg,
+       arm64 / python3.13 (to confirm with user), role `telemetry-lambda-role` (managed AWSLambdaVPCAccessExecutionRole + inline s3:GetObject on <bucket>/raw/* only), env DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD (password from the user's DPAPI file),
+       log groups pre-created with 7-day retention, S3 ObjectCreated trigger on prefix raw/ suffix .json. db_admin tested locally (142 tests pass with local PG). Batch 4 = IAM role (`infra/manual/03_create_iam_role.ps1`), NOT YET VERIFIED.
+       Delete path for trigger/Lambdas/log groups/role: `infra/manual/97_delete_lambda_stack.ps1` (NOT VERIFIED; needs user confirmation).
+       Trade-off to document in docs/design.md: DB password in Lambda env vars (visible to anyone with Lambda read access) instead of Secrets Manager (monthly fee + needs paid endpoints/NAT from the VPC).
      - Planned integration flow: db-init Lambda (same zip, handler migrate) applies schema.sql + connectivity check -> ETL Lambda S3 trigger -> test object in raw/ -> verify rows via a read-only check Lambda/CLI -> then ask to delete. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
