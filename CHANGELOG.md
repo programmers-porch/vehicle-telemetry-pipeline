@@ -4,6 +4,7 @@
 - S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
 - Added `infra/build_lambda.py` (builds Lambda zip for python3.13/arm64 incl. psycopg2); user chose build-verify-delete.
 - Read-only discovery (user-run): default VPC with 3 subnets in ap-southeast-2; no stray RDS/EC2/NAT resources.
+- Added manual networking create/delete scripts (`infra/manual/02_create_network.ps1`, `98_delete_network.ps1`); unverified until the user runs them.
 - VERIFIED (user-run): db.t4g.micro orders PostgreSQL 16.11-16.16 with gp3 (min 20 GB) in ap-southeast-2; planned version 16.16.
 - Official Sydney prices obtained via user-run Price List API (db.t4g.micro $0.025/hr, gp3 $0.138/GB-mo); plan state FREE/ACTIVE, ~$120 credit, expires <expiry date>.
 - Researched RDS cost and Free Plan eligibility; official Sydney prices unavailable to the agent, user given read-only commands to get them.
