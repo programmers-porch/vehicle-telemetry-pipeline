@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 12:30 IST
+2026-12-04 12:50 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -67,6 +67,9 @@ IN PROGRESS
        log groups pre-created with 7-day retention, S3 ObjectCreated trigger on prefix raw/ suffix .json. db_admin tested locally (142 tests pass with local PG). Batch 4 = IAM role (`infra/manual/03_create_iam_role.ps1`), NOT YET VERIFIED.
        Delete path for trigger/Lambdas/log groups/role: `infra/manual/97_delete_lambda_stack.ps1` (NOT VERIFIED; needs user confirmation).
        Trade-off to document in docs/design.md: DB password in Lambda env vars (visible to anyone with Lambda read access) instead of Secrets Manager (monthly fee + needs paid endpoints/NAT from the VPC).
+     - PAUSE / RESUME (user asked 2026-12-04 10:20 IST whether they can resume and whether cost continues): resuming is safe (state file + AWS resources persist; PowerShell variables are lost when a window closes -
+       reload $REGION, $BUCKET=$env:S3_BUCKET_NAME, $DBPASS from the DPAPI file, $DBHOST from describe-db-instances). While `telemetry-db` exists it costs ~$0.69/day (running) or ~$0.09/day (stopped: storage only; AWS auto-restarts a stopped
+       instance after 7 days). Options offered: keep running / `aws rds stop-db-instance` (reversible; `start-db-instance` + `aws rds wait db-instance-available`) / delete (needs explicit confirmation). The user has not chosen yet.
      - Planned integration flow: db-init Lambda (same zip, handler migrate) applies schema.sql + connectivity check -> ETL Lambda S3 trigger -> test object in raw/ -> verify rows via a read-only check Lambda/CLI -> then ask to delete. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
