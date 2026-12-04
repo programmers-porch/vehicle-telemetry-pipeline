@@ -4,6 +4,7 @@
 - S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
 - Added `infra/build_lambda.py` (builds Lambda zip for python3.13/arm64 incl. psycopg2); user chose build-verify-delete.
 - Read-only discovery (user-run): default VPC with 3 subnets in ap-southeast-2; no stray RDS/EC2/NAT resources.
+- Redelivery (duplicate upload) test is INCONCLUSIVE: counts unchanged but no second invocation seen in the filtered log; investigating.
 - VERIFIED end-to-end: S3 upload -> trigger -> ETL Lambda -> private RDS (4 readings + 2 alerts), cross-checked against the local ETL on the same input.
 - `telemetry-etl` Lambda and S3 ObjectCreated trigger created; configuration VERIFIED (end-to-end write test pending).
 - VERIFIED: Lambda-to-private-RDS connectivity and schema applied (db-admin init/status invoked from a real Lambda in the VPC). Added `infra/manual/04_create_lambdas.ps1`.

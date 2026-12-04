@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 15:30 IST
+2026-12-04 15:45 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -121,7 +121,9 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   Log: Summary total=5 accepted=4 rejected=1 inserted=4 duplicates=0 alerts=2; REPORT duration 3427 ms (cold start incl. S3+DB), 104 MB of 256 MB used. db-admin `status` then showed telemetry_readings=4, alerts=2
   (HIGH_RPM/CRITICAL x1, INVALID_GPS/WARNING x1), latest_reading_at 2026-12-04T09:04:22Z. CROSS-CHECKED: the repo's local ETL run on the same 5 pasted readings predicts exactly this (3 batteries clamped to 100, VH003 rejected INVALID_GPS, VH005 rpm 14192 -> HIGH_RPM CRITICAL).
   => S3 event -> Lambda -> validate/transform/outlier/alerts -> private RDS write: VERIFIED. (Earlier test object telemetry_033127.json predates the trigger and was never processed.)
-  NEXT: redelivery test (re-upload same file; expect inserted=0, duplicates=4, no new alerts; DB counts stay 4/2). Then session end: ask the user whether to stop or delete the DB (condition 7).
+  REDELIVERY TEST INCONCLUSIVE (user-reported 2026-12-04 ~15:00 IST): same file re-uploaded; `logs tail --filter-pattern "Summary" --since 2m` returned NOTHING; db-admin status unchanged (readings 4, alerts 2).
+  Unchanged counts do NOT prove idempotency (they would also be unchanged if the Lambda never ran). Need: unfiltered log tail (30m) showing a second invocation + `list-object-versions` showing 2 versions of the key.
+  NEXT: resolve that, then (original plan) redelivery expectation: inserted=0, duplicates=4, no new alerts; DB counts stay 4/2. Then session end: ask the user whether to stop or delete the DB (condition 7).
   (older note) NOT YET VERIFIED: that an upload actually fires the Lambda and writes rows. NEXT: Batch 7 = generate batch (anomaly-rate 0.6) -> upload -> tail logs -> db-admin status -> cross-check expected counts with the repo ETL on the pasted JSON; then redelivery test (re-upload same file, expect duplicates=accepted, inserted=0).
 - CloudWatch: log groups /aws/lambda/telemetry-db-admin and /aws/lambda/telemetry-etl created with 7-day retention (VERIFIED, user-reported).
 - RDS: `telemetry-db` CREATED 2026-12-04 ~09:41 IST (local time) via user-run `create-db-instance`. Create response (user-reported): Status `creating`, db.t4g.micro, PostgreSQL 16.16, Public=false,
