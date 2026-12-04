@@ -4,6 +4,7 @@
 - S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
 - Added `infra/build_lambda.py` (builds Lambda zip for python3.13/arm64 incl. psycopg2); user chose build-verify-delete.
 - Read-only discovery (user-run): default VPC with 3 subnets in ap-southeast-2; no stray RDS/EC2/NAT resources.
+- Lambda `telemetry-db-admin` created and Active (VPC, arm64, python3.13); log groups with 7-day retention VERIFIED. Schema init pending.
 - IAM role `telemetry-lambda-role` VERIFIED (user-run). User chose to temporarily STOP the RDS instance and resume later (resume or delete by 2026-12-10).
 - Added `etl/db_admin.py` (schema init + status Lambda) with 6 tests (142 pass with DB); rebuilt Lambda zip; added IAM role and Lambda-stack delete scripts (unverified).
 - RDS instance `telemetry-db` VERIFIED available (created 2026-12-04 04:14Z). Earlier note: created by the user (status creating; PostgreSQL 16.16, db.t4g.micro, private, encrypted, 20 GB gp3). Cleanup instructions recorded.

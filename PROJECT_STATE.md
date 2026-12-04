@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 14:20 IST
+2026-12-04 14:35 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -70,7 +70,7 @@ IN PROGRESS
      - PAUSE / RESUME (user asked 2026-12-04 10:20 IST whether they can resume and whether cost continues): resuming is safe (state file + AWS resources persist; PowerShell variables are lost when a window closes -
        reload $REGION, $BUCKET=$env:S3_BUCKET_NAME, $DBPASS from the DPAPI file, $DBHOST from describe-db-instances). While `telemetry-db` exists it costs ~$0.69/day (running) or ~$0.09/day (stopped: storage only; AWS auto-restarts a stopped
        instance after 7 days). Options offered: keep running / `aws rds stop-db-instance` (reversible; `start-db-instance` + `aws rds wait db-instance-available`) / delete (needs explicit confirmation). USER CHOSE (2026-12-04 10:23 IST local): TEMPORARY STOP so they can resume later. Stop command given; status `stopped` NOT YET CONFIRMED by the user. Stopped cost ~$0.09/day (storage). AWS auto-restarts a stopped instance after 7 days: resume or delete by 2026-12-10 at the latest (if stopped ~2026-12-04 10:25 IST).
-       UPDATE 14:15 IST (user-reported): the user STARTED the database again (so it is running/billing ~$0.69/day again); `available` status not yet confirmed. Batch 4 confirmed done. Now on Batch 5 (5a reload vars + check DB available, 5b log groups, 5c create db-admin function, 5d invoke init).
+       UPDATE 14:15 IST (user-reported): the user STARTED the database again (so it is running/billing ~$0.69/day again); `available` CONFIRMED (user-reported 14:21 IST). Batch 4 confirmed done. Now on Batch 5 (5a reload vars + check DB available, 5b log groups, 5c create db-admin function, 5d invoke init).
        RESUME: reload variables, `aws rds start-db-instance ...`, `aws rds wait db-instance-available ...`. NEXT BATCH (Batch 5): pre-create log groups /aws/lambda/telemetry-db-admin and /aws/lambda/telemetry-etl with 7-day retention, create `telemetry-db-admin` (arm64, python3.13, VPC, env vars), invoke {"action":"init"}, then ETL function + S3 trigger + test upload + `status` invoke (the Lambda-to-RDS write test), then ask before deleting.
      - Planned integration flow: db-init Lambda (same zip, handler migrate) applies schema.sql + connectivity check -> ETL Lambda S3 trigger -> test object in raw/ -> verify rows via a read-only check Lambda/CLI -> then ask to delete. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
@@ -113,7 +113,9 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   location ap-southeast-2. Bucket name (non-secret) is in the user's `S3_BUCKET_NAME` user env var; the user has not pasted it here yet.
   Bucket name (user-pasted, non-secret): `vehicle-telemetry-raw-<suffix>`. One test object uploaded: `raw/2026/12/04/telemetry_033127.json` (1338 bytes; AES256; versioned; anonymous GET = 403).
   No event notification configured yet (Lambda not created). Test object will expire via lifecycle after 90 days or is removed by the cleanup script.
-- Lambda: none
+- Lambda: `telemetry-db-admin` CREATED and Active (user-reported 2026-12-04 ~14:21 IST): python3.13, arm64, handler db_admin.handler, 60 s timeout, 256 MB, VPC with 3 subnets + SG telemetry-lambda-sg, role telemetry-lambda-role,
+  env DB_* (password from the user's DPAPI file; stored only in the function config). Schema NOT yet applied (init invoke pending). `telemetry-etl` NOT created yet.
+- CloudWatch: log groups /aws/lambda/telemetry-db-admin and /aws/lambda/telemetry-etl created with 7-day retention (VERIFIED, user-reported).
 - RDS: `telemetry-db` CREATED 2026-12-04 ~09:41 IST (local time) via user-run `create-db-instance`. Create response (user-reported): Status `creating`, db.t4g.micro, PostgreSQL 16.16, Public=false,
   Encrypted=true, 20 GB gp3, MultiAZ=false. VERIFIED `available` (user-reported 2026-12-04): InstanceCreateTime 2026-12-04T04:14:46Z (09:44 IST), AZ ap-southeast-2c, Public=false, Encrypted=true, 20 GB gp3, MultiAZ=false, backup 1 day, DeletionProtection=false,
   PerfInsights=false, EnhancedMonitoring=0, db `telemetry`, user `telemetry_admin`, subnet group telemetry-db-subnets. Free Plan accepted this instance class (creation was not refused). Endpoint hostname not recorded; user keeps it in local var $DBHOST (their `-like` check output was not reported).
@@ -122,7 +124,6 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   then wait: `aws rds wait db-instance-deleted --db-instance-identifier telemetry-db --region ap-southeast-2`; then delete the Lambdas, then `infra/manual/98_delete_network.ps1`.
   Master user `telemetry_admin`, db `telemetry`; password only in the user's DPAPI file (never stored here).
 - EC2: none
-- CloudWatch: none
 - IAM: none created
 - Budgets (user-created, free): `telemetry-monthly-guardrail` ($10/month, gross usage before credits; alerts 50% actual, 100% actual, 100% forecast) - VERIFIED via user-reported `aws budgets describe-budgets`.
   Also present: `VehicleTelemetry-Budget` ($1.0 USD) - created by the user earlier (not by me); its alert settings are unknown.
