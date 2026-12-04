@@ -1,5 +1,5 @@
 # Lambda stack (manual, PowerShell): log groups, db-admin function, ETL function, S3 trigger.
-# STATUS (2026-12-04): log groups + telemetry-db-admin + schema init VERIFIED by the user.
+# STATUS (2026-12-04): log groups, telemetry-db-admin, schema init, telemetry-etl function and trigger CONFIGURATION VERIFIED by the user (end-to-end write test: see PROJECT_STATE.md).
 #                      telemetry-etl function + S3 trigger: written, NOT VERIFIED until the user reports the output.
 # Prerequisites in the session: $REGION, $BUCKET, $DBHOST, $DBPASS (loaded from the user's DPAPI file; NEVER typed or printed),
 #                               lambda.zip in the current folder (python infra/build_lambda.py).

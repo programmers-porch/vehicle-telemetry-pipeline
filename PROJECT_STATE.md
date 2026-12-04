@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 14:50 IST
+2026-12-04 15:05 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -115,7 +115,9 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   No event notification configured yet (Lambda not created). Test object will expire via lifecycle after 90 days or is removed by the cleanup script.
 - Lambda: `telemetry-db-admin` CREATED and Active (user-reported 2026-12-04 ~14:21 IST): python3.13, arm64, handler db_admin.handler, 60 s timeout, 256 MB, VPC with 3 subnets + SG telemetry-lambda-sg, role telemetry-lambda-role,
   env DB_* (password from the user's DPAPI file; stored only in the function config). Schema APPLIED and VERIFIED (user-reported 2026-12-04 ~14:29 IST): invoke {"action":"init"} and {"action":"status"} returned Status 200, no FunctionError; PostgreSQL 16.16 on aarch64; db telemetry, user telemetry_admin;
-  row_counts vehicles=5, telemetry_readings=0, alerts=0. => LAMBDA-TO-PRIVATE-RDS CONNECTIVITY VERIFIED (VPC Lambda -> RDS on 5432 via SG rule). `telemetry-etl` NOT created yet (next: 6a create function, 6b S3 trigger, 6c test upload, 6d redelivery/idempotency test).
+  row_counts vehicles=5, telemetry_readings=0, alerts=0. => LAMBDA-TO-PRIVATE-RDS CONNECTIVITY VERIFIED (VPC Lambda -> RDS on 5432 via SG rule). `telemetry-etl` CREATED + Active (user-reported ~14:33 IST): python3.13, arm64, handler lambda_function.lambda_handler, 3 subnets, same env/role/SG as db-admin.
+  S3 TRIGGER CONFIGURED and VERIFIED (config only): id raw-json-to-etl, s3:ObjectCreated:*, Prefix raw/ + Suffix .json (lambda:InvokeFunction permission limited to the bucket ARN + source account).
+  NOT YET VERIFIED: that an upload actually fires the Lambda and writes rows. NEXT: Batch 7 = generate batch (anomaly-rate 0.6) -> upload -> tail logs -> db-admin status -> cross-check expected counts with the repo ETL on the pasted JSON; then redelivery test (re-upload same file, expect duplicates=accepted, inserted=0).
 - CloudWatch: log groups /aws/lambda/telemetry-db-admin and /aws/lambda/telemetry-etl created with 7-day retention (VERIFIED, user-reported).
 - RDS: `telemetry-db` CREATED 2026-12-04 ~09:41 IST (local time) via user-run `create-db-instance`. Create response (user-reported): Status `creating`, db.t4g.micro, PostgreSQL 16.16, Public=false,
   Encrypted=true, 20 GB gp3, MultiAZ=false. VERIFIED `available` (user-reported 2026-12-04): InstanceCreateTime 2026-12-04T04:14:46Z (09:44 IST), AZ ap-southeast-2c, Public=false, Encrypted=true, 20 GB gp3, MultiAZ=false, backup 1 day, DeletionProtection=false,
