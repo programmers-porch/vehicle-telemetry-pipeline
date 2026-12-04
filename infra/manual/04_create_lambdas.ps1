@@ -1,6 +1,5 @@
 # Lambda stack (manual, PowerShell): log groups, db-admin function, ETL function, S3 trigger.
 # STATUS (2026-12-04): log groups, telemetry-db-admin, schema init, telemetry-etl function and trigger CONFIGURATION VERIFIED by the user (end-to-end write test: see PROJECT_STATE.md).
-#                      telemetry-etl function + S3 trigger: written, NOT VERIFIED until the user reports the output.
 # Prerequisites in the session: $REGION, $BUCKET, $DBHOST, $DBPASS (loaded from the user's DPAPI file; NEVER typed or printed),
 #                               lambda.zip in the current folder (python infra/build_lambda.py).
 # Delete path: 97_delete_lambda_stack.ps1
@@ -25,11 +24,11 @@ aws lambda wait function-active-v2 --function-name telemetry-db-admin --region $
 aws lambda invoke --function-name telemetry-db-admin --payload fileb://payload-init.json --region $REGION out-init.json --query "{Status:StatusCode,Error:FunctionError}"
 Get-Content out-init.json
 
-# ---- ETL function. NOT VERIFIED. ----
+# ---- ETL function. Configuration VERIFIED. ----
 aws lambda create-function --function-name telemetry-etl --runtime python3.13 --architectures arm64 --handler lambda_function.lambda_handler --role $ROLE_ARN --zip-file fileb://lambda.zip --timeout 60 --memory-size 256 --vpc-config "SubnetIds=$SUBNET_CSV,SecurityGroupIds=$LAMBDA_SG" --environment $ENVVARS --tags Project=vehicle-telemetry --region $REGION --query "{Name:FunctionName,State:State}"
 aws lambda wait function-active-v2 --function-name telemetry-etl --region $REGION
 
-# ---- S3 trigger (ObjectCreated under raw/, *.json). NOT VERIFIED. ----
+# ---- S3 trigger (ObjectCreated under raw/, *.json). Configuration VERIFIED. ----
 $ACCOUNT = aws sts get-caller-identity --query Account --output text
 aws lambda add-permission --function-name telemetry-etl --statement-id s3-invoke --action lambda:InvokeFunction --principal s3.amazonaws.com --source-arn "arn:aws:s3:::$BUCKET" --source-account $ACCOUNT --region $REGION --output off
 $FN_ARN = aws lambda get-function --function-name telemetry-etl --region $REGION --query "Configuration.FunctionArn" --output text
