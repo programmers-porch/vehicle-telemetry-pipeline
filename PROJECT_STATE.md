@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 09:35 IST
+2026-12-04 09:50 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -30,7 +30,11 @@ IN PROGRESS
    - Third-party estimate (bytebase.com, NOT AWS): db.t4g.micro PostgreSQL in Sydney ~ $18/month compute only (2 vCPU, 1 GiB); storage/backups extra. 24/7 for ~5 months would burn most of the $120 credit.
    - Proposed strategy: build -> verify end-to-end within days -> delete RDS/EC2 (keep scripts; Terraform in Phase 10 recreates on demand). Alternative: keep running (costly).
    - DECISION (user, 2026-12-04): BUILD -> VERIFY -> DELETE (not always-on). Every resource needs a tested delete path; delete RDS/EC2 after verification.
-   - Next: user runs READ-ONLY discovery commands (default VPC, subnets, stray RDS/EC2/NAT, orderable Postgres versions), then user decides run-style (build-verify-delete vs always-on), then present exact RDS create plan for confirmation.
+   - DISCOVERY DONE (user-reported 2026-12-04, read-only): ap-southeast-2 has the DEFAULT VPC (172.31.0.0/16) with 3 default subnets (2a, 2b, 2c); NO RDS instances, NO EC2 instances,
+     NO NAT gateways (nothing stray billing). db.t4g.micro orderable for Postgres up to 18.x. (VPC/subnet IDs intentionally NOT stored in the repo; look them up dynamically with
+     `aws ec2 describe-vpcs --filters Name=isDefault,Values=true`.)
+   - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
+     (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
    - Lambda package: `python infra/build_lambda.py` -> `build/lambda.zip` (2.8 MB; python3.13, arm64, psycopg2-binary 2.9.10; handler `lambda_function.lambda_handler`;
      boto3 from the runtime). IMPLEMENTED; handler import from the zip tested locally; NOT deployed. Runtime/arch must be confirmed with the user at Lambda creation.
      The zip is NOT yet sent to the user (send when the Lambda step starts). `build/` is gitignored.
