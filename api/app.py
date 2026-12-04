@@ -5,14 +5,16 @@ Docs:         /docs (Swagger UI), /redoc, /openapi.json
 """
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 from datetime import datetime
 from typing import Annotated, Any, Optional
 
 import psycopg2
-from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, Security
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 
 import models
 import schemas
@@ -21,10 +23,29 @@ from database import DatabaseUnavailable, get_db
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("api")
 
+_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False, description="Required when the server sets API_KEY")
+
+
+def require_api_key(request: Request, supplied: Optional[str] = Security(_api_key_header)) -> None:
+    """Optional shared-secret check.
+
+    Disabled when the API_KEY environment variable is unset or empty (local development).
+    When set, every endpoint except /health requires a matching X-API-Key header.
+    The comparison is constant-time. The key itself is never logged.
+    """
+    expected = os.getenv("API_KEY", "")
+    if not expected or request.url.path == "/health":
+        return
+    if supplied is None or not hmac.compare_digest(supplied.encode(), expected.encode()):
+        logger.warning("Rejected request to %s: missing or invalid API key", request.url.path)
+        raise HTTPException(status_code=401, detail="Invalid or missing API key", headers={"WWW-Authenticate": "ApiKey"})
+
+
 app = FastAPI(
     title="Vehicle Telemetry API",
     version="1.0.0",
     description="Read-only access to vehicles, processed telemetry readings and alerts.",
+    dependencies=[Depends(require_api_key)],
 )
 
 DB = Annotated[Any, Depends(get_db)]

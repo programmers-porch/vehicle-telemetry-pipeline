@@ -240,3 +240,52 @@ def test_real_api_connection_is_read_only(real):
                 cur.execute("DELETE FROM alerts")
     finally:
         conn.close()
+
+
+# =============== Part 3: optional API-key authentication (no database) ===============
+@pytest.fixture
+def secured(monkeypatch):
+    monkeypatch.setenv("API_KEY", "s3cret-test-key")
+    monkeypatch.setattr(models, "list_vehicles", lambda conn, limit, offset: ([], 0))
+    app.dependency_overrides[database.get_db] = lambda: NoDb()
+    yield TestClient(app, raise_server_exceptions=False)
+    app.dependency_overrides.clear()
+
+
+def test_auth_disabled_when_api_key_unset(client, monkeypatch):
+    monkeypatch.delenv("API_KEY", raising=False)
+    monkeypatch.setattr(models, "list_vehicles", lambda conn, limit, offset: ([], 0))
+    assert client.get("/api/vehicles").status_code == 200
+
+
+def test_missing_key_is_401(secured):
+    r = secured.get("/api/vehicles")
+    assert r.status_code == 401 and r.json() == {"detail": "Invalid or missing API key"}
+    assert r.headers["www-authenticate"] == "ApiKey"
+
+
+def test_wrong_key_is_401_and_not_echoed(secured):
+    r = secured.get("/api/vehicles", headers={"X-API-Key": "wrong-key"})
+    assert r.status_code == 401 and "wrong-key" not in r.text and "s3cret-test-key" not in r.text
+
+
+def test_correct_key_is_accepted(secured):
+    r = secured.get("/api/vehicles", headers={"X-API-Key": "s3cret-test-key"})
+    assert r.status_code == 200 and r.json()["total"] == 0
+
+
+@pytest.mark.parametrize("path", ["/api/alerts", "/api/vehicles/VH001", "/api/vehicles/VH001/telemetry", "/api/vehicles/VH001/alerts"])
+def test_every_api_route_requires_the_key(secured, path):
+    assert secured.get(path).status_code == 401
+
+
+def test_health_stays_open_when_key_is_set(secured, monkeypatch):
+    def down():
+        raise database.DatabaseUnavailable("x")
+
+    monkeypatch.setattr(database, "connect", down)
+    assert secured.get("/health").status_code == 503  # reached the handler, not blocked by auth (401)
+
+
+def test_openapi_advertises_the_key_scheme(secured):
+    assert "APIKeyHeader" in secured.get("/openapi.json").text
