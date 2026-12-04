@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 11:25 IST
+2026-12-04 11:40 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -60,7 +60,7 @@ IN PROGRESS
        5. Verify Lambda-to-RDS connectivity and a test DB write.  6. Keep the DB running ONLY for the planned integration-testing session.
        7. Ask for explicit confirmation BEFORE deleting the DB.  8. Record creation date + cleanup instructions here, with no credentials or account IDs.
        Process: commands in SMALL BATCHES; each command is shown to the user before they run it.
-     - RDS creation date: NOT YET CREATED (record here when created). Batch 1 = local password generation (DPAPI-encrypted file in the user's profile, outside the repo).
+     - RDS creation date: NOT YET CREATED (record here when created). Batch 1 DONE (user-reported): 32-char password generated locally; DPAPI-encrypted copy saved as `telemetry-db-pass.dpapi` in the user's Windows profile (outside the repo; user must not delete it). The password itself was never shown to the agent. Batch 2 = create-db-instance (command shown to user first).
      - Planned integration flow: db-init Lambda (same zip, handler migrate) applies schema.sql + connectivity check -> ETL Lambda S3 trigger -> test object in raw/ -> verify rows via a read-only check Lambda/CLI -> then ask to delete. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
