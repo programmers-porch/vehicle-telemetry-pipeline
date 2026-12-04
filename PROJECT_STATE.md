@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 13:05 IST
+2026-12-04 14:20 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -70,6 +70,7 @@ IN PROGRESS
      - PAUSE / RESUME (user asked 2026-12-04 10:20 IST whether they can resume and whether cost continues): resuming is safe (state file + AWS resources persist; PowerShell variables are lost when a window closes -
        reload $REGION, $BUCKET=$env:S3_BUCKET_NAME, $DBPASS from the DPAPI file, $DBHOST from describe-db-instances). While `telemetry-db` exists it costs ~$0.69/day (running) or ~$0.09/day (stopped: storage only; AWS auto-restarts a stopped
        instance after 7 days). Options offered: keep running / `aws rds stop-db-instance` (reversible; `start-db-instance` + `aws rds wait db-instance-available`) / delete (needs explicit confirmation). USER CHOSE (2026-12-04 10:23 IST local): TEMPORARY STOP so they can resume later. Stop command given; status `stopped` NOT YET CONFIRMED by the user. Stopped cost ~$0.09/day (storage). AWS auto-restarts a stopped instance after 7 days: resume or delete by 2026-12-10 at the latest (if stopped ~2026-12-04 10:25 IST).
+       UPDATE 14:15 IST (user-reported): the user STARTED the database again (so it is running/billing ~$0.69/day again); `available` status not yet confirmed. Batch 4 confirmed done. Now on Batch 5 (5a reload vars + check DB available, 5b log groups, 5c create db-admin function, 5d invoke init).
        RESUME: reload variables, `aws rds start-db-instance ...`, `aws rds wait db-instance-available ...`. NEXT BATCH (Batch 5): pre-create log groups /aws/lambda/telemetry-db-admin and /aws/lambda/telemetry-etl with 7-day retention, create `telemetry-db-admin` (arm64, python3.13, VPC, env vars), invoke {"action":"init"}, then ETL function + S3 trigger + test upload + `status` invoke (the Lambda-to-RDS write test), then ask before deleting.
      - Planned integration flow: db-init Lambda (same zip, handler migrate) applies schema.sql + connectivity check -> ETL Lambda S3 trigger -> test object in raw/ -> verify rows via a read-only check Lambda/CLI -> then ask to delete. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
