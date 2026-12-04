@@ -1,5 +1,5 @@
 # Lambda execution role (manual, PowerShell). IAM is free.
-# STATUS: written 2026-12-04; NOT VERIFIED until the user reports the verification output.
+# STATUS: executed by the user and VERIFIED on 2026-12-04.
 # Least privilege: (1) AWS-managed AWSLambdaVPCAccessExecutionRole = CloudWatch Logs + network interfaces for VPC Lambdas,
 #                  (2) inline policy: s3:GetObject on THIS bucket's raw/* only. No write, no list, no other buckets.
 # Delete path: 97_delete_lambda_stack.ps1
