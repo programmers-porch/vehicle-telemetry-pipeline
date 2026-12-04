@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 10:55 IST
+2026-12-04 11:10 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -49,9 +49,12 @@ IN PROGRESS
        => 20 GB gp3 = $2.76/mo ($0.091/day); compute $0.60/day; total ~$0.69/day -> ~$2.07 / 3 days, ~$4.84 / 7 days, ~$20.7 / 30 days; 24/7 until plan expiry (155 days) ~ $107 of the ~$120 credit.
        Backups free up to 100% of provisioned storage (standard RDS rule; not re-verified from the price list). CloudWatch Logs prices NOT yet pulled (expected cents).
      - STAGE 1 APPROVED (user: "go", 2026-12-04): free networking commands issued via `infra/manual/02_create_network.ps1` (SGs telemetry-lambda-sg / telemetry-rds-sg, DB subnet group
-       telemetry-db-subnets, S3 gateway endpoint). Creation NOT YET VERIFIED - wait for the user's verification output. Delete path: `infra/manual/98_delete_network.ps1` (after RDS/Lambdas are gone).
+       telemetry-db-subnets, S3 gateway endpoint). VERIFIED (user-reported 2026-12-04): RDS SG has exactly one ingress rule (tcp 5432 from the Lambda SG); Lambda SG has no ingress; DB subnet group Complete across 2a/2b/2c; S3 gateway endpoint available (attached to the main route table of the default VPC). All tagged Project=vehicle-telemetry. No cost incurred. Delete path: `infra/manual/98_delete_network.ps1` (after RDS/Lambdas are gone).
        Later commands must look resources up by NAME (no IDs stored). All resources tagged Project=vehicle-telemetry.
-     - Do NOT create RDS until the user says go. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
+     - NEXT (stage 2, needs a SEPARATE explicit user confirmation): create RDS `telemetry-db` - postgres 16.16, db.t4g.micro, gp3 20 GB, Single-AZ, encrypted, --no-publicly-accessible,
+       subnet group telemetry-db-subnets, SG telemetry-rds-sg, backup retention 1 day, db name `telemetry`, master user `telemetry_admin`, password generated LOCALLY by the user (never shared with the agent),
+       no performance insights / enhanced monitoring, deletion protection off. Meter ~ $0.69/day starts at creation. Delete: `aws rds delete-db-instance --db-instance-identifier telemetry-db --skip-final-snapshot --delete-automated-backups` (destructive; confirm first).
+     - Do NOT create RDS until the user confirms stage 2. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
    - Lambda package: `python infra/build_lambda.py` -> `build/lambda.zip` (2.8 MB; python3.13, arm64, psycopg2-binary 2.9.10; handler `lambda_function.lambda_handler`;

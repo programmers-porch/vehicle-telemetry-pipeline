@@ -1,5 +1,5 @@
 # Phase 6/7 stage 1 - networking for private RDS + VPC Lambda (manual, PowerShell). ALL FREE resources.
-# STATUS: written 2026-12-04; NOT VERIFIED until the user reports the verification output.
+# STATUS: executed by the user and VERIFIED on 2026-12-04.
 # Creates: 2 security groups, 1 DB subnet group, 1 S3 gateway endpoint (no NAT Gateway, no public IPs).
 # Delete path: 98_delete_network.ps1 (run only AFTER the RDS instance and Lambdas are deleted).
 
