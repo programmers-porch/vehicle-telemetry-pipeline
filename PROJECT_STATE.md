@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 09:50 IST
+2026-12-04 10:10 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -33,6 +33,15 @@ IN PROGRESS
    - DISCOVERY DONE (user-reported 2026-12-04, read-only): ap-southeast-2 has the DEFAULT VPC (172.31.0.0/16) with 3 default subnets (2a, 2b, 2c); NO RDS instances, NO EC2 instances,
      NO NAT gateways (nothing stray billing). db.t4g.micro orderable for Postgres up to 18.x. (VPC/subnet IDs intentionally NOT stored in the repo; look them up dynamically with
      `aws ec2 describe-vpcs --filters Name=isDefault,Values=true`.)
+   - USER ASKED (10:00 IST) for 3 verifications before any RDS creation: (1) db.t4g.micro supports the chosen PG version in ap-southeast-2 (only 18.x confirmed so far; 16.x NOT yet confirmed),
+     (2) eligibility under the user's ACTUAL Free account plan, (3) full cost breakdown. Findings so far (unofficial unless stated):
+     - Official AWS price list for Sydney could not be fetched (shell proxy 403; page fetch returned binary). So NO official Sydney price is known.
+     - Third-party: db.t4g.micro PG Sydney ~$18/mo (~$0.025/hr, bytebase); us-east-1 $0.016/hr and gp3 $0.115/GB-mo (selfhost.dev, us-east-1 only); backups free up to 100% of provisioned storage;
+       Database Insights standard $0; public IPv4 $0.005/hr (matters for EC2 later, not private RDS/Lambda); NAT Gateway never free.
+     - New Free Plan accounts have NO 750-hour RDS allowance (that is the legacy 12-month tier for pre-2025-07-15 accounts): usage just consumes credits. RDS/EC2 instance-class eligibility under the Free Plan is NOT documented in sources read.
+     - AWS CLI `aws freetier get-account-plan-state` returns accountPlanType FREE/PAID, accountPlanStatus, remaining credits, expiry (region not stated in docs; probably us-east-1).
+     - Estimate (labelled estimate): ~$0.70/day all-in while RDS runs (compute ~$0.60 + storage ~$0.09 + cents) -> ~$2 for 3 days, ~$5 for 7 days, ~$21 for 30 days.
+     - User must run read-only commands: orderable 16.x + gp3 check, freetier plan state, Pricing API queries (given in chat 2026-12-04). Do NOT create RDS until reported and user says go.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
    - Lambda package: `python infra/build_lambda.py` -> `build/lambda.zip` (2.8 MB; python3.13, arm64, psycopg2-binary 2.9.10; handler `lambda_function.lambda_handler`;
