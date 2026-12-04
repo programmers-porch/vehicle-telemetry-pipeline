@@ -1,10 +1,10 @@
 # Project State
 
 ## Last Updated
-2026-11-09 23:10 IST
+2026-12-04 09:20 IST
 
 ## Current Phase
-Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED, upload test in progress. Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
+Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
 
 ## Overall Status
 IN PROGRESS
@@ -22,9 +22,8 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-1. First upload test (in progress; generator.py and s3_uploader.py were sent to the user 2026-11-09 23:10): user generates a sample batch with `python generator.py`, uploads it with `aws s3 cp`, then runs `list-objects-v2` / `head-object` and an anonymous HTTPS GET (expect 403).
-   Mark "S3 upload" VERIFIED only after real output. Python `s3_uploader.py` against real S3 is a separate later check (boto3 credential chain with
-   the user's sign-in method is untested).
+1. DONE 2026-12-04: S3 upload test VERIFIED (user-reported): `raw/2026/12/04/telemetry_033127.json` (1338 bytes) uploaded with `aws s3 cp`; head-object shows ServerSideEncryption AES256 + a VersionId; anonymous HTTPS GET returned 403.
+   OPTIONAL later: run `s3_uploader.py` (boto3 credential chain with the user's sign-in method is untested).
 2. Then Phase 6/7 planning with cost + confirmation BEFORE creating anything: RDS PostgreSQL (private, smallest eligible instance, single-AZ, small storage),
    Lambda (in VPC to reach private RDS; avoid NAT Gateway; S3 gateway endpoint is free), IAM roles least-privilege, CloudWatch log retention.
    Present Free Plan eligibility/cost per resource and get explicit confirmation each time.
@@ -58,7 +57,8 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
 - S3: raw telemetry bucket in ap-southeast-2 - VERIFIED (user-reported outputs, 2026-11-09): Block Public Access all 4 true; SSE-S3 (AES256) default encryption;
   versioning Enabled; lifecycle rules abort-incomplete-multipart, expire-raw-90d, expire-noncurrent-versions-30d, remove-expired-delete-markers all Enabled;
   location ap-southeast-2. Bucket name (non-secret) is in the user's `S3_BUCKET_NAME` user env var; the user has not pasted it here yet.
-  No object uploaded yet; no event notification configured yet (Lambda not created).
+  Bucket name (user-pasted, non-secret): `vehicle-telemetry-raw-<suffix>`. One test object uploaded: `raw/2026/12/04/telemetry_033127.json` (1338 bytes; AES256; versioned; anonymous GET = 403).
+  No event notification configured yet (Lambda not created). Test object will expire via lifecycle after 90 days or is removed by the cleanup script.
 - Lambda: none
 - RDS: none
 - EC2: none

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 (session 5)
+- S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
+- Session resumed after a pause; repo intact, 116 tests pass (20 DB tests skipped; local test DB was stopped).
+
 ## 2026-11-09 (session 4, cont.)
 - S3 bucket (ap-southeast-2) created by the user and VERIFIED: public access blocked, SSE-S3, versioning, 4 lifecycle rules.
 - Added manual S3 setup/cleanup PowerShell scripts under `infra/manual/` (setup script has been run by the user; cleanup script not run).
