@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 11:40 IST
+2026-12-04 11:55 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -60,7 +60,7 @@ IN PROGRESS
        5. Verify Lambda-to-RDS connectivity and a test DB write.  6. Keep the DB running ONLY for the planned integration-testing session.
        7. Ask for explicit confirmation BEFORE deleting the DB.  8. Record creation date + cleanup instructions here, with no credentials or account IDs.
        Process: commands in SMALL BATCHES; each command is shown to the user before they run it.
-     - RDS creation date: NOT YET CREATED (record here when created). Batch 1 DONE (user-reported): 32-char password generated locally; DPAPI-encrypted copy saved as `telemetry-db-pass.dpapi` in the user's Windows profile (outside the repo; user must not delete it). The password itself was never shown to the agent. Batch 2 = create-db-instance (command shown to user first).
+     - RDS creation date: NOT YET CREATED (record here when created). Batch 1 DONE (user-reported): 32-char password generated locally; DPAPI-encrypted copy saved as `telemetry-db-pass.dpapi` in the user's Windows profile (outside the repo; user must not delete it). The password itself was never shown to the agent. Batch 2 DONE (create-db-instance). Batch 3 = wait for `available` + verify configuration + capture endpoint into a local variable (not pasted).
      - Planned integration flow: db-init Lambda (same zip, handler migrate) applies schema.sql + connectivity check -> ETL Lambda S3 trigger -> test object in raw/ -> verify rows via a read-only check Lambda/CLI -> then ask to delete. Two-stage confirmation: (a) free networking pieces first, (b) separate explicit confirmation immediately before create-db-instance.
    - Next: present the RDS/network plan (SGs, DB subnet group, RDS, db-init Lambda) with cost + delete commands; get explicit user confirmation; need the list of 16.x versions
      (`aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'16.')].EngineVersion"`) because local tests ran on PostgreSQL 16.
@@ -103,7 +103,12 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   Bucket name (user-pasted, non-secret): `vehicle-telemetry-raw-<suffix>`. One test object uploaded: `raw/2026/12/04/telemetry_033127.json` (1338 bytes; AES256; versioned; anonymous GET = 403).
   No event notification configured yet (Lambda not created). Test object will expire via lifecycle after 90 days or is removed by the cleanup script.
 - Lambda: none
-- RDS: none
+- RDS: `telemetry-db` CREATED 2026-12-04 ~09:41 IST (local time) via user-run `create-db-instance`. Create response (user-reported): Status `creating`, db.t4g.micro, PostgreSQL 16.16, Public=false,
+  Encrypted=true, 20 GB gp3, MultiAZ=false. NOT YET VERIFIED as `available`. Free Plan accepted this instance class (creation was not refused).
+  METER RUNNING: ~$0.69/day (db.t4g.micro $0.025/hr + gp3 $0.138/GB-mo). Condition: keep it only for the integration-testing session; proposed latest deletion 2026-12-07 unless the user says otherwise.
+  CLEANUP (needs the user's EXPLICIT confirmation first - condition 7): `aws rds delete-db-instance --db-instance-identifier telemetry-db --skip-final-snapshot --delete-automated-backups --region ap-southeast-2`
+  then wait: `aws rds wait db-instance-deleted --db-instance-identifier telemetry-db --region ap-southeast-2`; then delete the Lambdas, then `infra/manual/98_delete_network.ps1`.
+  Master user `telemetry_admin`, db `telemetry`; password only in the user's DPAPI file (never stored here).
 - EC2: none
 - CloudWatch: none
 - IAM: none created
