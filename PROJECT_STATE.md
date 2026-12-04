@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 15:45 IST
+2026-12-04 16:00 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -22,6 +22,10 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
+0. CURRENT (2026-12-04 ~15:20 IST local): the planned INTEGRATION SESSION IS COMPLETE (S3 -> trigger -> ETL Lambda -> private RDS write + idempotent redelivery, all VERIFIED). Per user conditions 6 and 7 the agent must now ASK the user
+   what to do with the RDS instance `telemetry-db` (running since ~14:15 IST after an earlier stop/start; ~$0.69/day): (A) stop it (~$0.09/day, auto-restarts after 7 days -> resume or delete by 7 days after stopping),
+   (B) delete it (ONLY on the user's explicit "confirm delete RDS"; Lambdas/trigger would then fail on new uploads), or (C) keep running for the next phase. Agent recommendation: stop it if continuing within a week, else delete.
+   Remaining phases after that: 8 EC2 + API deployment (cost + public IPv4 + auth decision first), 9 CloudWatch alarms/SNS, 10 Terraform, 11 docs (README, design, architecture, deployment, troubleshooting).
 1. DONE 2026-12-04: S3 upload test VERIFIED (user-reported): `raw/2026/12/04/telemetry_033127.json` (1338 bytes) uploaded with `aws s3 cp`; head-object shows ServerSideEncryption AES256 + a VersionId; anonymous HTTPS GET returned 403.
    OPTIONAL later: run `s3_uploader.py` (boto3 credential chain with the user's sign-in method is untested).
 2. Phase 6/7 planning IN PROGRESS (nothing created). Research 2026-12-04 (AWS pages + one third-party estimate):
@@ -121,9 +125,9 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   Log: Summary total=5 accepted=4 rejected=1 inserted=4 duplicates=0 alerts=2; REPORT duration 3427 ms (cold start incl. S3+DB), 104 MB of 256 MB used. db-admin `status` then showed telemetry_readings=4, alerts=2
   (HIGH_RPM/CRITICAL x1, INVALID_GPS/WARNING x1), latest_reading_at 2026-12-04T09:04:22Z. CROSS-CHECKED: the repo's local ETL run on the same 5 pasted readings predicts exactly this (3 batteries clamped to 100, VH003 rejected INVALID_GPS, VH005 rpm 14192 -> HIGH_RPM CRITICAL).
   => S3 event -> Lambda -> validate/transform/outlier/alerts -> private RDS write: VERIFIED. (Earlier test object telemetry_033127.json predates the trigger and was never processed.)
-  REDELIVERY TEST INCONCLUSIVE (user-reported 2026-12-04 ~15:00 IST): same file re-uploaded; `logs tail --filter-pattern "Summary" --since 2m` returned NOTHING; db-admin status unchanged (readings 4, alerts 2).
-  Unchanged counts do NOT prove idempotency (they would also be unchanged if the Lambda never ran). Need: unfiltered log tail (30m) showing a second invocation + `list-object-versions` showing 2 versions of the key.
-  NEXT: resolve that, then (original plan) redelivery expectation: inserted=0, duplicates=4, no new alerts; DB counts stay 4/2. Then session end: ask the user whether to stop or delete the DB (condition 7).
+  REDELIVERY / IDEMPOTENCY TEST VERIFIED (user-reported 2026-12-04, unfiltered log tail + list-object-versions): re-uploading the same key created a 2nd S3 version and fired a 2nd invocation at 09:21:32Z;
+  log shows `Duplicate reading skipped` for VH001/VH002/VH004/VH005 and Summary total=5 accepted=4 rejected=1 inserted=0 duplicates=4 alerts=0 (the rejected INVALID_GPS alert was NOT repeated); db status stayed readings=4, alerts=2.
+  (The earlier `--filter-pattern "Summary" --since 2m` tail returned nothing, cause not established - likely log delivery timing; the unfiltered tail showed the run. Use unfiltered tails for verification.) Then session end: ask the user whether to stop or delete the DB (condition 7).
   (older note) NOT YET VERIFIED: that an upload actually fires the Lambda and writes rows. NEXT: Batch 7 = generate batch (anomaly-rate 0.6) -> upload -> tail logs -> db-admin status -> cross-check expected counts with the repo ETL on the pasted JSON; then redelivery test (re-upload same file, expect duplicates=accepted, inserted=0).
 - CloudWatch: log groups /aws/lambda/telemetry-db-admin and /aws/lambda/telemetry-etl created with 7-day retention (VERIFIED, user-reported).
 - RDS: `telemetry-db` CREATED 2026-12-04 ~09:41 IST (local time) via user-run `create-db-instance`. Create response (user-reported): Status `creating`, db.t4g.micro, PostgreSQL 16.16, Public=false,
