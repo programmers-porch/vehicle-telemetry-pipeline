@@ -5,7 +5,7 @@
 The zip contains the etl/*.py modules plus psycopg2-binary built for the Lambda target
 (default: Python 3.13 on arm64/Graviton). boto3 is NOT bundled: the Lambda runtime provides it.
 
-Handler to configure in Lambda: lambda_function.lambda_handler
+Handlers: ETL = lambda_function.lambda_handler ; DB admin (init schema, status) = db_admin.handler
 Keep RUNTIME / ARCH below in sync with the Lambda function's runtime and architecture settings.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ ETL = ROOT / "etl"
 BUILD = ROOT / "build"
 PKG = BUILD / "package"
 ZIP_PATH = BUILD / "lambda.zip"
-MODULES = ["lambda_function.py", "config.py", "validator.py", "transformer.py", "alerts.py", "db.py"]
+MODULES = ["lambda_function.py", "db_admin.py", "config.py", "validator.py", "transformer.py", "alerts.py", "db.py", "schema.sql"]
 
 
 def main() -> int:
