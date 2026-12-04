@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 11:55 IST
+2026-12-04 12:10 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -104,7 +104,8 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   No event notification configured yet (Lambda not created). Test object will expire via lifecycle after 90 days or is removed by the cleanup script.
 - Lambda: none
 - RDS: `telemetry-db` CREATED 2026-12-04 ~09:41 IST (local time) via user-run `create-db-instance`. Create response (user-reported): Status `creating`, db.t4g.micro, PostgreSQL 16.16, Public=false,
-  Encrypted=true, 20 GB gp3, MultiAZ=false. NOT YET VERIFIED as `available`. Free Plan accepted this instance class (creation was not refused).
+  Encrypted=true, 20 GB gp3, MultiAZ=false. VERIFIED `available` (user-reported 2026-12-04): InstanceCreateTime 2026-12-04T04:14:46Z (09:44 IST), AZ ap-southeast-2c, Public=false, Encrypted=true, 20 GB gp3, MultiAZ=false, backup 1 day, DeletionProtection=false,
+  PerfInsights=false, EnhancedMonitoring=0, db `telemetry`, user `telemetry_admin`, subnet group telemetry-db-subnets. Free Plan accepted this instance class (creation was not refused). Endpoint hostname not recorded; user keeps it in local var $DBHOST (their `-like` check output was not reported).
   METER RUNNING: ~$0.69/day (db.t4g.micro $0.025/hr + gp3 $0.138/GB-mo). Condition: keep it only for the integration-testing session; proposed latest deletion 2026-12-07 unless the user says otherwise.
   CLEANUP (needs the user's EXPLICIT confirmation first - condition 7): `aws rds delete-db-instance --db-instance-identifier telemetry-db --skip-final-snapshot --delete-automated-backups --region ap-southeast-2`
   then wait: `aws rds wait db-instance-deleted --db-instance-identifier telemetry-db --region ap-southeast-2`; then delete the Lambdas, then `infra/manual/98_delete_network.ps1`.

@@ -4,7 +4,7 @@
 - S3 upload VERIFIED from user-reported output: test object uploaded with `aws s3 cp`, AES256, versioned, anonymous GET returns 403.
 - Added `infra/build_lambda.py` (builds Lambda zip for python3.13/arm64 incl. psycopg2); user chose build-verify-delete.
 - Read-only discovery (user-run): default VPC with 3 subnets in ap-southeast-2; no stray RDS/EC2/NAT resources.
-- RDS instance `telemetry-db` created by the user (status creating; PostgreSQL 16.16, db.t4g.micro, private, encrypted, 20 GB gp3). Cleanup instructions recorded.
+- RDS instance `telemetry-db` VERIFIED available (created 2026-12-04 04:14Z). Earlier note: created by the user (status creating; PostgreSQL 16.16, db.t4g.micro, private, encrypted, 20 GB gp3). Cleanup instructions recorded.
 - User approved RDS creation (stage 2) with 8 binding conditions (recorded in PROJECT_STATE.md). Nothing created yet.
 - Stage 1 networking VERIFIED (user-run): 2 security groups, DB subnet group, S3 gateway endpoint; no cost.
 - Added manual networking create/delete scripts (`infra/manual/02_create_network.ps1`, `98_delete_network.ps1`); unverified until the user runs them.
