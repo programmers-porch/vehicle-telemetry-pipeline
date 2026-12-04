@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 15:05 IST
+2026-12-04 15:30 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -117,7 +117,12 @@ All required test cases from the spec are covered (valid telemetry, invalid spee
   env DB_* (password from the user's DPAPI file; stored only in the function config). Schema APPLIED and VERIFIED (user-reported 2026-12-04 ~14:29 IST): invoke {"action":"init"} and {"action":"status"} returned Status 200, no FunctionError; PostgreSQL 16.16 on aarch64; db telemetry, user telemetry_admin;
   row_counts vehicles=5, telemetry_readings=0, alerts=0. => LAMBDA-TO-PRIVATE-RDS CONNECTIVITY VERIFIED (VPC Lambda -> RDS on 5432 via SG rule). `telemetry-etl` CREATED + Active (user-reported ~14:33 IST): python3.13, arm64, handler lambda_function.lambda_handler, 3 subnets, same env/role/SG as db-admin.
   S3 TRIGGER CONFIGURED and VERIFIED (config only): id raw-json-to-etl, s3:ObjectCreated:*, Prefix raw/ + Suffix .json (lambda:InvokeFunction permission limited to the bucket ARN + source account).
-  NOT YET VERIFIED: that an upload actually fires the Lambda and writes rows. NEXT: Batch 7 = generate batch (anomaly-rate 0.6) -> upload -> tail logs -> db-admin status -> cross-check expected counts with the repo ETL on the pasted JSON; then redelivery test (re-upload same file, expect duplicates=accepted, inserted=0).
+  END-TO-END WRITE TEST VERIFIED (user-reported 2026-12-04 ~14:38 IST local): uploading `raw/2026/12/04/telemetry_090422.json` (5 readings, anomaly-rate 0.6) fired `telemetry-etl` via the S3 trigger.
+  Log: Summary total=5 accepted=4 rejected=1 inserted=4 duplicates=0 alerts=2; REPORT duration 3427 ms (cold start incl. S3+DB), 104 MB of 256 MB used. db-admin `status` then showed telemetry_readings=4, alerts=2
+  (HIGH_RPM/CRITICAL x1, INVALID_GPS/WARNING x1), latest_reading_at 2026-12-04T09:04:22Z. CROSS-CHECKED: the repo's local ETL run on the same 5 pasted readings predicts exactly this (3 batteries clamped to 100, VH003 rejected INVALID_GPS, VH005 rpm 14192 -> HIGH_RPM CRITICAL).
+  => S3 event -> Lambda -> validate/transform/outlier/alerts -> private RDS write: VERIFIED. (Earlier test object telemetry_033127.json predates the trigger and was never processed.)
+  NEXT: redelivery test (re-upload same file; expect inserted=0, duplicates=4, no new alerts; DB counts stay 4/2). Then session end: ask the user whether to stop or delete the DB (condition 7).
+  (older note) NOT YET VERIFIED: that an upload actually fires the Lambda and writes rows. NEXT: Batch 7 = generate batch (anomaly-rate 0.6) -> upload -> tail logs -> db-admin status -> cross-check expected counts with the repo ETL on the pasted JSON; then redelivery test (re-upload same file, expect duplicates=accepted, inserted=0).
 - CloudWatch: log groups /aws/lambda/telemetry-db-admin and /aws/lambda/telemetry-etl created with 7-day retention (VERIFIED, user-reported).
 - RDS: `telemetry-db` CREATED 2026-12-04 ~09:41 IST (local time) via user-run `create-db-instance`. Create response (user-reported): Status `creating`, db.t4g.micro, PostgreSQL 16.16, Public=false,
   Encrypted=true, 20 GB gp3, MultiAZ=false. VERIFIED `available` (user-reported 2026-12-04): InstanceCreateTime 2026-12-04T04:14:46Z (09:44 IST), AZ ap-southeast-2c, Public=false, Encrypted=true, 20 GB gp3, MultiAZ=false, backup 1 day, DeletionProtection=false,
