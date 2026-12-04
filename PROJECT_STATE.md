@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 16:00 IST
+2026-12-04 16:15 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -22,7 +22,8 @@ IN PROGRESS
 - [ ] Phase 11 (local part): README.md, docs/design.md, docs/architecture.md, docs/troubleshooting.md
 
 ## Next Task
-0. CURRENT (2026-12-04 ~15:20 IST local): the planned INTEGRATION SESSION IS COMPLETE (S3 -> trigger -> ETL Lambda -> private RDS write + idempotent redelivery, all VERIFIED). Per user conditions 6 and 7 the agent must now ASK the user
+00. USER CHOSE OPTION C (2026-12-04 15:07 IST local): keep `telemetry-db` RUNNING for the next phase (API on EC2). Meter ~$0.69/day continues. Do NOT create EC2 until the user has seen the plan/cost and confirms.
+0. (earlier) (2026-12-04 ~15:20 IST local): the planned INTEGRATION SESSION IS COMPLETE (S3 -> trigger -> ETL Lambda -> private RDS write + idempotent redelivery, all VERIFIED). Per user conditions 6 and 7 the agent must now ASK the user
    what to do with the RDS instance `telemetry-db` (running since ~14:15 IST after an earlier stop/start; ~$0.69/day): (A) stop it (~$0.09/day, auto-restarts after 7 days -> resume or delete by 7 days after stopping),
    (B) delete it (ONLY on the user's explicit "confirm delete RDS"; Lambdas/trigger would then fail on new uploads), or (C) keep running for the next phase. Agent recommendation: stop it if continuing within a week, else delete.
    Remaining phases after that: 8 EC2 + API deployment (cost + public IPv4 + auth decision first), 9 CloudWatch alarms/SNS, 10 Terraform, 11 docs (README, design, architecture, deployment, troubleshooting).
