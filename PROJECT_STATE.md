@@ -1,7 +1,7 @@
 # Project State
 
 ## Last Updated
-2026-12-04 09:20 IST
+2026-12-04 09:35 IST
 
 ## Current Phase
 Phases 1-4 complete locally. Phase 5 (S3): bucket configuration VERIFIED and upload via `aws s3 cp` VERIFIED (Python `s3_uploader.py` not yet run against real S3). Phases 6-10 not started (each needs cost explanation + user confirmation). Phase 11 (docs) can proceed locally.
@@ -29,7 +29,11 @@ IN PROGRESS
    - AWS pages do NOT state which RDS instance classes / EC2 types are Free-Plan eligible, nor public IPv4 charges. Eligibility unconfirmed; creation of an ineligible class should fail rather than bill (unconfirmed).
    - Third-party estimate (bytebase.com, NOT AWS): db.t4g.micro PostgreSQL in Sydney ~ $18/month compute only (2 vCPU, 1 GiB); storage/backups extra. 24/7 for ~5 months would burn most of the $120 credit.
    - Proposed strategy: build -> verify end-to-end within days -> delete RDS/EC2 (keep scripts; Terraform in Phase 10 recreates on demand). Alternative: keep running (costly).
+   - DECISION (user, 2026-12-04): BUILD -> VERIFY -> DELETE (not always-on). Every resource needs a tested delete path; delete RDS/EC2 after verification.
    - Next: user runs READ-ONLY discovery commands (default VPC, subnets, stray RDS/EC2/NAT, orderable Postgres versions), then user decides run-style (build-verify-delete vs always-on), then present exact RDS create plan for confirmation.
+   - Lambda package: `python infra/build_lambda.py` -> `build/lambda.zip` (2.8 MB; python3.13, arm64, psycopg2-binary 2.9.10; handler `lambda_function.lambda_handler`;
+     boto3 from the runtime). IMPLEMENTED; handler import from the zip tested locally; NOT deployed. Runtime/arch must be confirmed with the user at Lambda creation.
+     The zip is NOT yet sent to the user (send when the Lambda step starts). `build/` is gitignored.
    Planned design: RDS PostgreSQL (private, smallest eligible instance, single-AZ, small storage),
    Lambda (in VPC to reach private RDS; avoid NAT Gateway; S3 gateway endpoint is free), IAM roles least-privilege, CloudWatch log retention.
    Present Free Plan eligibility/cost per resource and get explicit confirmation each time.
