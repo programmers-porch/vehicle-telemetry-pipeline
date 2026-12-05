@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-05
+- Phase 10: Terraform configuration (S3, VPC rules, private RDS, Lambdas, IAM, log groups, 5 alarms, optional EC2) with 14 static guard-rail tests; not applied or validated with the Terraform binary.
+- Phase 11: README, docs/design.md, docs/deployment.md, docs/troubleshooting.md.
 - VERIFIED end to end on AWS (user-run): generator on EC2 -> S3 -> ETL Lambda -> RDS -> API (readings 4 -> 19). Fixed generator launcher (`s3 cp` instead of `s3 sync`, no ListBucket in the least-privilege role).
 
 ## 2026-12-04 (session 5)
