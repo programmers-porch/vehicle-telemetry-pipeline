@@ -71,4 +71,4 @@ Delete in this order. All scripts require typing `DELETE`.
 
 Afterwards, check Billing and Cost Explorer for leftovers, and run `aws ec2 describe-instances`, `aws rds describe-db-instances` and `aws ec2 describe-volumes` for stragglers. If you only want to pause: stopping RDS saves compute but AWS restarts it after 7 days and storage keeps billing.
 
-Status of these scripts: `96`, `97`, `98` and `99` are **written but not yet run**, so treat them as unverified until you have run each once.
+Status of these scripts: `96` has been run once and completed without errors; `97`, `98` and `99` are **written but not yet run**, so treat them as unverified until you have run each once.
