@@ -1,6 +1,6 @@
 # Deletes the EC2 stack: instance, API security group (+ RDS rule), instance profile/role, SSM parameters.
 # STATUS: executed by the user on 2026-12-05 ~12:57 IST; every step completed without errors (instance terminated, API SG + RDS rule removed, role/profile removed, 4 SSM parameters deleted).
-# Independent read-only re-checks (describe-instances/volumes/security-groups/roles/parameters) were not pasted. Requires typing DELETE.
+# Independently VERIFIED afterwards (instance terminated; no tagged volumes, SG, role or parameters remain). Requires typing DELETE.
 # Does NOT touch RDS, Lambda, S3, or the Lambda/RDS security groups (see 97/98/99).
 $REGION = "ap-southeast-2"
 if ((Read-Host "Type DELETE to remove the EC2 stack") -ne "DELETE") { Write-Host "Cancelled."; return }
