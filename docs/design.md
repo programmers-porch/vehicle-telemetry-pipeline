@@ -65,7 +65,7 @@ Read-only. Pagination returns `{items,total,limit,offset}`. A fresh DB connectio
 
 ## Monitoring
 
-Alarms (Terraform): ETL errors (any in 5 min), ETL duration over 45 s (timeout 60 s), RDS CPU over 80% for 15 min, RDS free storage under 2 GiB, and EC2 status check failure when the host exists. Missing data counts as not breaching. Notifications are optional (`alarm_email` creates an SNS topic). These alarms exist **in code only** until they are created in the account.
+Alarms (Terraform): ETL errors (any in 5 min), ETL duration over 45 s (timeout 60 s), RDS CPU over 80% for 15 min, RDS free storage under 2 GiB, and EC2 status check failure when the host exists. Missing data counts as not breaching. Notifications are optional (`alarm_email` creates an SNS topic). Four of them (everything except the EC2 status check) were created in the live account with `infra/manual/06_create_alarms.ps1` and their configuration verified; the full set exists in Terraform. A forced state change confirmed an alarm can enter `ALARM`; triggering on real metrics was not tested.
 
 ## Known limitations
 

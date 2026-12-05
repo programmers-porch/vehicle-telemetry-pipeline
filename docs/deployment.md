@@ -57,7 +57,7 @@ Each item was verified on AWS from user-run output unless noted.
 | API health and auth | `GET /health` is ok; `/api/vehicles` is 401 without a key and data with it |
 | Full chain | run the generator on the host, then read counts back through the API |
 
-Not verified: Terraform plan/apply, live CloudWatch alarms, `s3_uploader.py` against real S3.
+Not verified: Terraform plan/apply, alarms firing on real metrics (configuration and a forced state change were verified), `s3_uploader.py` against real S3.
 
 ## Cleanup
 

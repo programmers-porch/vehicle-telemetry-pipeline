@@ -1,6 +1,6 @@
 # CloudWatch alarms (manual, PowerShell). Mirrors infra/terraform/monitoring.tf (without SNS notifications).
 # Cost: 0.10 USD per standard alarm per month in Sydney (verified from the Price List API) => 0.40 USD/month for these 4.
-# STATUS: written 2026-12-05; see PROJECT_STATE.md for whether the user has run and verified it.
+# STATUS: executed by the user and configuration VERIFIED on 2026-12-05 (4 alarms; forced set-alarm-state test changed state to ALARM). Not triggered by a real metric.
 # Delete path: 95_delete_alarms.ps1
 $REGION = "ap-southeast-2"
 $TAG = "Key=Project,Value=vehicle-telemetry"

@@ -24,7 +24,7 @@ A small, production-style AWS data pipeline: a generator simulates vehicle telem
 | API (`api/`) | TESTED (no-DB and real PostgreSQL); DEPLOYED on EC2 and VERIFIED over the public IP (health, 401 without key, data with key) |
 | S3, VPC, RDS, IAM, log groups | DEPLOYED with `infra/manual/*.ps1` and VERIFIED from user-run CLI output |
 | `generator/s3_uploader.py` | TESTED with a mocked boto3 only; not run against real S3 (the verified path uses `aws s3 cp`) |
-| CloudWatch alarms | defined in Terraform; **not yet created in the live account** |
+| CloudWatch alarms | 4 alarms (ETL errors/duration, RDS CPU/free storage) created in the live account with `infra/manual/06_create_alarms.ps1`, configuration VERIFIED; a forced `set-alarm-state` test proved the state can change. No real Lambda error or CPU spike was induced, so triggering on real metrics is NOT proven. The EC2 status-check alarm exists in Terraform only |
 | Terraform (`infra/terraform/`) | IMPLEMENTED and statically checked; **not** validated, planned or applied (no Terraform binary in the build sandbox) |
 
 Test counts: 152 pass with a local PostgreSQL, 126 pass and 26 skip without one (plus 14 static Terraform checks when `python-hcl2` is installed).

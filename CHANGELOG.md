@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-05
+- VERIFIED: 4 CloudWatch alarms created in the live account (config verified, forced state-change test passed). Real-metric triggering not tested.
 - EC2 stack deleted by the user via `96_delete_ec2.ps1` (VERIFIED by read-only checks: instance terminated, no volumes, SG, role or parameters left).
 - Phase 10: Terraform configuration (S3, VPC rules, private RDS, Lambdas, IAM, log groups, 5 alarms, optional EC2) with 14 static guard-rail tests; not applied or validated with the Terraform binary.
 - Phase 11: README, docs/design.md, docs/deployment.md, docs/troubleshooting.md.
