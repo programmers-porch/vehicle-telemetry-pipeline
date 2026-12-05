@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars (gitignored). NEVER put db_password or api_key in this file:
+#   PowerShell:  $env:TF_VAR_db_password = "<from your password manager>"
+#                $env:TF_VAR_api_key     = "<only if create_ec2 = true>"
+region      = "ap-southeast-2"
+bucket_name = "vehicle-telemetry-raw-REPLACE-ME"
+
+# Billable API host (about 0.40 USD/day). Off by default.
+create_ec2   = false
+allowed_cidr = "" # e.g. "203.0.113.25/32" (your IP); required when create_ec2 = true
+
+# Optional notifications (SNS e-mail, you must confirm the subscription).
+alarm_email = ""
