@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05
+- VERIFIED end to end on AWS (user-run): generator on EC2 -> S3 -> ETL Lambda -> RDS -> API (readings 4 -> 19). Fixed generator launcher (`s3 cp` instead of `s3 sync`, no ListBucket in the least-privilege role).
+
 ## 2026-12-04 (session 5)
 - VERIFIED end to end from EC2: generator (via SSM) -> S3 raw/ -> Lambda ETL -> private RDS -> API (readings 4 -> 19). Fixed generator upload to use `s3 cp` (role has no ListBucket by design).
 - VERIFIED (user-run): EC2 t4g.micro running the API behind an IP-restricted SG; /health ok, 401 without API key, data with key (5 vehicles, 2 alerts). Added deploy packaging (`infra/build_deploy.py`), `infra/ec2/bootstrap.sh`, EC2 role script (verified) and `96_delete_ec2.ps1` (not run).
