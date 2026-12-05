@@ -55,7 +55,7 @@ Paginated (`limit` 1–500, `offset`), filterable, read-only. If `API_KEY` is se
 
 ## Built with AI assistance
 
-This project was built by Varad Lawate with Claude (Anthropic) as an AI pair-programmer. Commits carry a `Co-Authored-By` trailer. All AWS actions were run by the owner, and every claim in the status table above comes from output the owner pasted back or from tests that ran.
+This project was built by Varad Lawate with Claude (Anthropic) as an AI pair-programmer. Most commits (74 of 79) carry a `Co-Authored-By` trailer naming Claude; the first five predate that convention. All AWS actions were run by the owner, and every claim in the status table above comes from output the owner pasted back or from tests that ran.
 
 ## Documentation
 
