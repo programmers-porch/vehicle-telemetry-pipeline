@@ -2,17 +2,14 @@
 
 A small, production-style AWS data pipeline: a generator simulates vehicle telemetry, S3 receives raw JSON, a Lambda validates and transforms it into PostgreSQL (with alerts), and a read-only FastAPI service exposes the results. Everything is sized for a Free Plan account and built to be deleted when finished.
 
-```
- EC2 generator ──JSON──▶ S3 raw/YYYY/MM/DD/telemetry_HHMMSS.json
-                              │ ObjectCreated (prefix raw/, suffix .json)
-                              ▼
-                      Lambda ETL (VPC, arm64)  ── validate · clamp · detect outliers · alerts
-                              │ one transaction per file, idempotent
-                              ▼
-                  RDS PostgreSQL (private)  ◀── read-only ──  FastAPI on EC2 ◀── you (IP-restricted, API key)
-                  vehicles · telemetry_readings · alerts
-                              │
-        CloudWatch: logs (7-day retention) and alarms        Terraform: infra as code
+```mermaid
+flowchart LR
+    G["Generator<br/>EC2 or local"] -->|JSON| S3[("S3<br/>raw/YYYY/MM/DD/telemetry_HHMMSS.json")]
+    S3 -->|"ObjectCreated<br/>prefix raw/, suffix .json"| L["Lambda ETL (VPC, arm64)<br/>validate, clamp, outliers, alerts"]
+    L -->|"one transaction per file<br/>idempotent"| DB[("RDS PostgreSQL, private<br/>vehicles, telemetry_readings, alerts")]
+    API["FastAPI on EC2<br/>read-only"] -->|read-only session| DB
+    U["You<br/>one IP + API key"] --> API
+    L -.->|logs, 7-day retention| CW["CloudWatch<br/>logs and alarms"]
 ```
 
 ## Status (what is actually proven)
@@ -27,7 +24,17 @@ A small, production-style AWS data pipeline: a generator simulates vehicle telem
 | CloudWatch alarms | 4 alarms (ETL errors/duration, RDS CPU/free storage) created in the live account with `infra/manual/06_create_alarms.ps1`, configuration VERIFIED; a forced `set-alarm-state` test proved the state can change. No real Lambda error or CPU spike was induced, so triggering on real metrics is NOT proven. The EC2 status-check alarm exists in Terraform only |
 | Terraform (`infra/terraform/`) | IMPLEMENTED and statically checked; **not** validated, planned or applied (no Terraform binary in the build sandbox) |
 
-Test counts: 152 pass with a local PostgreSQL, 126 pass and 26 skip without one (plus 14 static Terraform checks when `python-hcl2` is installed).
+Test counts: 168 pass with a local PostgreSQL; 140 pass and 28 skip without one. These include 14 static Terraform checks (need `python-hcl2`) and 2 local-demo tests. CI (`.github/workflows/ci.yml`) runs the full suite against a Postgres container; it is untested until it has run on GitHub.
+
+## Try it locally in one command (no AWS)
+
+```bash
+docker compose up --build
+```
+
+This starts PostgreSQL, feeds generated telemetry through the real ETL code (`scripts/local_demo.py`), then serves the real API at `http://127.0.0.1:8000/docs`. `docker compose down -v` removes it. The compose file and Dockerfile are validated for syntax only; they have not been run here (no Docker daemon in the build sandbox). The demo database password is a throwaway local value and the ports bind to 127.0.0.1.
+
+Without Docker, `python scripts/local_demo.py` does the same against any PostgreSQL named by the `DB_*` variables.
 
 ## Quick start (local, no AWS)
 
@@ -45,6 +52,10 @@ To run the DB-backed tests, point at a **scratch** PostgreSQL that already has `
 `GET /health` · `GET /api/vehicles` · `GET /api/vehicles/{id}` · `GET /api/vehicles/{id}/telemetry` · `GET /api/alerts` · `GET /api/vehicles/{id}/alerts`
 
 Paginated (`limit` 1–500, `offset`), filterable, read-only. If `API_KEY` is set, send `X-API-Key` (everything except `/health`). Details: [api/README.md](api/README.md).
+
+## Built with AI assistance
+
+This project was built by Varad Lawate with Claude (Anthropic) as an AI pair-programmer. Commits carry a `Co-Authored-By` trailer. All AWS actions were run by the owner, and every claim in the status table above comes from output the owner pasted back or from tests that ran.
 
 ## Documentation
 
