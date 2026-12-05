@@ -32,7 +32,7 @@ S3 delivers events at least once, so the same file can arrive twice.
 - **Permanent** problems (malformed event, invalid JSON, object missing) are logged and skipped. Retrying cannot fix them.
 - **Transient** problems (S3 or database unavailable) are raised, so Lambda retries.
 
-Each invocation logs a one-line summary (`total accepted rejected inserted duplicates alerts`).
+Each file logs a `Done s3://...: total=.. accepted=.. rejected=.. inserted=.. duplicates=.. alerts=..` line, and each invocation ends with a `Summary:` JSON line (`files_processed`, `files_failed`, `records_total`, `records_accepted`, `records_rejected`, `inserted`, `duplicates`, `alerts`).
 
 ## Network and cost decisions
 

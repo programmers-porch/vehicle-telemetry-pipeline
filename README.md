@@ -60,6 +60,7 @@ This project was built by Varad Lawate with Claude (Anthropic) as an AI pair-pro
 ## Documentation
 
 - [docs/design.md](docs/design.md): decisions and trade-offs (read this first)
+- [docs/evidence.md](docs/evidence.md): what actually ran on AWS, with the logged numbers
 - [docs/deployment.md](docs/deployment.md): manual and Terraform deployment, verification, cleanup
 - [docs/troubleshooting.md](docs/troubleshooting.md): problems actually hit, and fixes
 - [generator/README.md](generator/README.md), [etl/README.md](etl/README.md), [api/README.md](api/README.md), [infra/terraform/README.md](infra/terraform/README.md)
