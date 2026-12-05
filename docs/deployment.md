@@ -22,8 +22,8 @@ Run these from a scratch folder; each script says whether it was run and verifie
 | 3 | RDS create (see below) | `telemetry-db` | yes |
 | 4 | `infra/manual/03_create_iam_role.ps1` | Lambda role | free |
 | 5 | `python infra/build_lambda.py` then `infra/manual/04_create_lambdas.ps1` | log groups, two Lambdas, S3 trigger | pay per use |
-| 7 | `infra/manual/06_create_alarms.ps1` | 4 CloudWatch alarms (ETL errors/duration, RDS CPU/free storage) | 0.10 USD each per month |
 | 6 | `infra/manual/05_create_ec2_iam.ps1`, security group, SSM parameters, `run-instances` with `infra/ec2/bootstrap.sh` | API host | yes |
+| 7 | `infra/manual/06_create_alarms.ps1` | 4 CloudWatch alarms (ETL errors/duration, RDS CPU/free storage) | 0.10 USD each per month |
 
 **RDS** (run each as its own command; the password comes from your encrypted file, never typed or echoed): `aws rds create-db-instance` with `--db-instance-identifier telemetry-db --engine postgres --engine-version 16.16 --db-instance-class db.t4g.micro --allocated-storage 20 --storage-type gp3 --storage-encrypted --no-publicly-accessible --no-multi-az --backup-retention-period 1 --db-name telemetry --master-username telemetry_admin --db-subnet-group-name telemetry-db-subnets --vpc-security-group-ids <rds sg>`. Then `aws rds wait db-instance-available`.
 
