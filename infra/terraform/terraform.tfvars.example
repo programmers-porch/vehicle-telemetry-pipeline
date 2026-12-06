@@ -3,6 +3,7 @@
 #                $env:TF_VAR_api_key     = "<only if create_ec2 = true>"
 region      = "ap-southeast-2"
 bucket_name = "vehicle-telemetry-raw-REPLACE-ME"
+force_destroy = true # lets `terraform destroy` delete the bucket even though it holds versioned objects
 
 # Billable API host (about 0.40 USD/day). Off by default.
 create_ec2   = false

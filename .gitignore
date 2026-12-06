@@ -12,7 +12,6 @@
 *.tfstate
 *.tfstate.*
 crash.log
-.terraform.lock.hcl
 
 # Python
 __pycache__/

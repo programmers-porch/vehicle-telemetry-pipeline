@@ -146,3 +146,8 @@ def test_no_hard_coded_secrets():
 def test_alarms_cover_lambda_rds_and_ec2(resources):
     names = {n for (t, n) in resources if t == "aws_cloudwatch_metric_alarm"}
     assert {"etl_errors", "etl_duration", "rds_cpu", "rds_free_storage", "api_status_check"} <= names
+
+
+def test_bucket_force_destroy_is_opt_in(variables, resources):
+    assert variables["force_destroy"]["default"] is False
+    assert resources[("aws_s3_bucket", "raw")]["force_destroy"] == "${var.force_destroy}"

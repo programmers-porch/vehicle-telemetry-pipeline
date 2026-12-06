@@ -48,6 +48,12 @@ variable "lambda_zip_path" {
   default     = "../../build/lambda.zip"
 }
 
+variable "force_destroy" {
+  description = "Let `terraform destroy` empty and delete the (versioned) bucket. Convenient for a portfolio stack; leave false for real data."
+  type        = bool
+  default     = false
+}
+
 variable "log_retention_days" {
   type    = number
   default = 7

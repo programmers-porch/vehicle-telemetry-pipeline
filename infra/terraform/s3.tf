@@ -1,5 +1,6 @@
 resource "aws_s3_bucket" "raw" {
-  bucket = var.bucket_name
+  bucket        = var.bucket_name
+  force_destroy = var.force_destroy
 }
 
 resource "aws_s3_bucket_public_access_block" "raw" {
