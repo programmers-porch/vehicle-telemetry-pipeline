@@ -32,7 +32,7 @@ Test counts: 168 pass with a local PostgreSQL; 140 pass and 28 skip without one.
 docker compose up --build
 ```
 
-This starts PostgreSQL, feeds generated telemetry through the real ETL code (`scripts/local_demo.py`), then serves the real API at `http://127.0.0.1:8000/docs`. `docker compose down -v` removes it. The compose file and Dockerfile are validated for syntax only; they have not been run here (no Docker daemon in the build sandbox). The demo database password is a throwaway local value and the ports bind to 127.0.0.1.
+This starts PostgreSQL, feeds generated telemetry through the real ETL code (`scripts/local_demo.py`), then serves the real API at `http://127.0.0.1:8000/docs`. `docker compose down -v` removes it. The compose file and Dockerfile are validated for syntax only; they have not been run here (no Docker daemon in the build sandbox). The demo database password is a throwaway local value, the database is not published to the host, and the API port binds to 127.0.0.1 only.
 
 Without Docker, `python scripts/local_demo.py` does the same against any PostgreSQL named by the `DB_*` variables.
 

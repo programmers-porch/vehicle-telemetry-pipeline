@@ -1,7 +1,7 @@
 # Free, local-only demo: PostgreSQL + the real ETL code + the real API. No AWS account needed.
 #   docker compose up --build        (API at http://127.0.0.1:8000/docs once the loader has finished)
 #   docker compose down -v           (removes the demo database)
-# The database password below is a throwaway value for this local demo only; the port is bound to 127.0.0.1.
+# The database password below is a throwaway value for this local demo only; the database is not published to the host.
 services:
   db:
     image: postgres:16
@@ -11,8 +11,8 @@ services:
       POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-local-demo-only}
     volumes:
       - ./etl/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-    ports:
-      - "127.0.0.1:5432:5432"
+    # No host port on purpose: the loader and API reach the database over the compose network, and a host
+    # port 5432 would clash with any PostgreSQL already installed on the machine.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U telemetry_admin -d telemetry"]
       interval: 3s
